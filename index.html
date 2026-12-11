@@ -2365,7 +2365,7 @@ const COVER_COLOR_ORDER = [CC.RED, CC.ORANGE, CC.YELLOW, CC.GREEN, CC.TEAL, CC.B
 
 // Bump whenever the rules below change what a cover would be called. Every stored reading is
 // then dropped once, and covers are read again under the new rules as they're next seen.
-const COVER_COLORS_VERSION = 10;
+const COVER_COLORS_VERSION = 11;
 let coverColorsChecked = false;
 function checkCoverColorsVersion(){
   coverColorsChecked = true;
@@ -2424,8 +2424,34 @@ function coverSamplePixels(img){
    darker they get, so a black that's only faintly blue stays black. Very light pixels count
    as a pastel with only a faint tint, except warm ones, so off-white paper stays white.
    Tuned against Punisher (navy sky, black ridge, red ground), Hypochondriac (olive and gold
-   over black) and Glow On (pale pink). */
+   over black) and Glow On (pale pink).
+
+   Hue boundaries between green, teal, blue and yellow follow the names people gave in the
+   xkcd colour survey (rgb.txt, ~950 names), not fixed HSL slices: those boundaries move
+   with lightness. */
 function coverWarmHue(h){ return h >= 345 || h < 45; }
+
+/* CIELAB chroma (C*), the perceptual "how much colour" that chroma / max overstates for dark
+   pixels. In the xkcd survey every cool tint people still call grey (gunmetal, slate grey,
+   steel grey) sits at C* 8 or under, and the faintest ones named as a colour start near 11. */
+const COVER_LIN = Array.from({length: 256}, (_, i) => {
+  const u = i / 255;
+  return u <= 0.04045 ? u / 12.92 : Math.pow((u + 0.055) / 1.055, 2.4);
+});
+function coverLabF(t){ return t > 0.008856 ? Math.cbrt(t) : 7.787 * t + 16 / 116; }
+function coverChroma(r, g, b){
+  const R = COVER_LIN[r], G = COVER_LIN[g], B = COVER_LIN[b];
+  const fx = coverLabF((0.4124 * R + 0.3576 * G + 0.1805 * B) / 0.95047);
+  const fy = coverLabF(0.2126 * R + 0.7152 * G + 0.0722 * B);
+  const fz = coverLabF((0.0193 * R + 0.1192 * G + 0.9505 * B) / 1.08883);
+  return Math.hypot(500 * (fx - fy), 200 * (fy - fz));
+}
+// Below this a cool, not-light pixel is grey or black whatever its hue. Voodoo's toned photo
+// has a blue-cyan cast at C* 3-5; The Queen Is Dead's green duotone sits at 8-12 and stays green.
+const COVER_MIN_CHROMA = 7;
+// A colour needs pixels at least this vivid before faint tints may join it (see classifyCoverColors).
+const COVER_SEED_CHROMA = 10;
+
 function coverPixelColor(r, g, b){
   const mx = Math.max(r, g, b) / 255, mn = Math.min(r, g, b) / 255;
   const c = mx - mn, l = (mx + mn) / 2;
@@ -2433,18 +2459,28 @@ function coverPixelColor(r, g, b){
   const h = rgbToHsl(r, g, b)[0];
   // A faint warm cast is how old and toned black-and-white photos look (Rockin' the Suburbs),
   // so reds, oranges and browns need a stronger tint than cool colours before they count.
-  const neutral = mx < 0.25 ? c / mx < 0.3 + (0.25 - mx) * 1.2
+  let neutral = mx < 0.25 ? c / mx < 0.3 + (0.25 - mx) * 1.2
     : l > 0.8 ? c < (h >= 25 && h < 65 ? 0.07 : 0.035)
     : c / mx < (coverWarmHue(h) ? 0.26 : 0.12);
+  // …and a cool cast needs real perceptual colour too, or a greyscale photo with a slight
+  // blue-green toning reads as blue or teal (Voodoo). Light pixels keep their own rule above.
+  if(!neutral && l <= 0.8 && !coverWarmHue(h) && coverChroma(r, g, b) < COVER_MIN_CHROMA) neutral = true;
   if(neutral) return l > 0.8 ? CC.WHITE : l < 0.2 ? CC.BLACK : CC.GREY;
   if(l > 0.8 && (h >= 330 || h < 25)) return CC.PINK;   // blush and peach tints read pink
   // Dark yellow: the golden end stays yellow, the olive end reads green.
   if(h >= 45 && h < 68 && l < 0.3) return h < 52 ? CC.YELLOW : CC.GREEN;
+  // Dim yellow-green past 62 is olive, pea soup, mustard green: named green, not yellow.
+  if(h >= 62 && h < 68 && l < 0.42) return CC.GREEN;
   const pale = l >= 0.72;   // light enough that a muted warm tint reads as cream, i.e. white
   if(h >= 68 && h < 90 && c < 0.2) return pale ? CC.WHITE : CC.GREEN;   // grass and moss
   if(c < 0.16 && h >= 12 && h < 65) return pale ? CC.WHITE : CC.BROWN;   // muted warm: cream or brown
-  if(h >= 160 && h < 193) return CC.TEAL;
-  if(h >= 193 && h < 255) return CC.BLUE;   // sky and navy sit just past teal
+  // Light tints turn teal sooner (light teal, pale turquoise sit at 152-160). Bright and light
+  // cyans are called blue (neon blue, robin's egg, sky), and near-white ones (ice blue) more so;
+  // only dark cyans stay teal all the way to 193 (deep aqua, dark teal).
+  const tealFrom = l >= 0.65 ? 152 : 160;
+  const tealTo = l >= 0.85 && c < 0.25 ? 165 : l < 0.4 ? 193 : 184;
+  if(h >= tealFrom && h < tealTo) return CC.TEAL;
+  if(h >= tealTo && h < 255) return CC.BLUE;   // sky and navy sit just past teal
   if(h >= 345 || h < 12){
     if(l > 0.68 || (l > 0.55 && c < 0.4)) return CC.PINK;   // flushed skin and dusty rose read pink
     return CC.RED;   // dark reds included: too dark to hold colour at all is already black
@@ -2514,6 +2550,7 @@ function classifyCoverColors(img){
   const px = coverSamplePixels(img);
   if(!px) return null;
   const weight = new Float64Array(COVER_COLORS.length);
+  const vivid = new Float64Array(COVER_COLORS.length);   // weight from pixels clearly that colour
   const faint = [];   // [hue, weight, neutral it would otherwise be]
   let total = 0;
   for(let i = 0; i < px.length; i += 4){
@@ -2533,9 +2570,12 @@ function classifyCoverColors(img){
       }
     }
     weight[k] += w;
+    if(COVER_NEUTRALS.indexOf(k) === -1 && coverChroma(r, g, b) >= COVER_SEED_CHROMA) vivid[k] += w;
   }
   if(!total) return null;
-  const shown = COVER_COLOR_HUES.map((h, i) => h !== null && weight[i] / total >= 0.03 ? i : -1).filter(i => i !== -1);
+  // Only clearly coloured pixels show that a colour is there: a scatter just over the grey line
+  // (Thriller's near-white backdrop) would otherwise pull every faint tint in after it.
+  const shown = COVER_COLOR_HUES.map((h, i) => h !== null && vivid[i] / total >= 0.03 ? i : -1).filter(i => i !== -1);
   faint.forEach(f => {
     let best = f[2], gap = 75;
     shown.forEach(i => {
