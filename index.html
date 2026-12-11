@@ -63,6 +63,14 @@
     fill:none; stroke:currentColor; stroke-width:2;
     stroke-linecap:round; stroke-linejoin:round;
   }
+  /* Purple-filled buttons: a soft white halo over a wider accent bloom, a quieter take on the
+     neon h1 below. Buttons that drop the fill (secondary, needs-setup) drop it too. */
+  .sync-btn, .filters button.active, .count-btn.active, .check-btn, .btn-save, .stats-tab.active{
+    --btn-glow:0 0 1px rgba(255,255,255,0.75), 0 0 6px rgba(255,255,255,0.28), 0 0 14px color-mix(in srgb, var(--gold) 55%, transparent);
+    box-shadow:var(--btn-glow);
+  }
+  .sync-btn.needs-setup, .sync-btn.secondary-btn, .check-btn.secondary{box-shadow:none;}
+  .sync-btn:disabled{box-shadow:none;}
   h1{
     font-family:var(--font-display); font-weight:600; font-size:20px; margin:3px 0 0;
     letter-spacing:-0.01em; line-height:1.15;
@@ -150,6 +158,7 @@
   .sync-btn.secondary-btn{background:var(--card-hi); color:var(--ink); border:1px solid var(--line); margin-top:10px;}
 
   .sync-note{font-size:11px; color:var(--ink-dim); margin-top:8px; min-height:14px; line-height:1.5;}
+  .sync-note-btn{margin-top:8px;}
 
   .filters{
     display:flex; gap:6px; margin-top:14px;
@@ -271,6 +280,79 @@
 
   /* stats */
   .count-picker.stats-span{margin:0 0 12px;}
+  /* Stat picker: one row of chips that scrolls sideways, edge to edge under the title. */
+  .stats-tabs{
+    display:flex; gap:6px; overflow-x:auto; margin:10px -20px 0; padding:2px 20px 2px;
+    scrollbar-width:none; -webkit-overflow-scrolling:touch; scroll-snap-type:x proximity;
+  }
+  .stats-tabs::-webkit-scrollbar{display:none;}
+  .stats-tab{
+    flex:none; scroll-snap-align:center; padding:7px 13px; border-radius:16px; cursor:pointer;
+    background:var(--card); color:var(--ink-dim); border:1px solid var(--line);
+    font-family:var(--font-body); font-size:11px; letter-spacing:0.06em; text-transform:uppercase;
+  }
+  /* Collection: a crate of records seen from the front and a little above. Records further back
+     stand higher and smaller; flipped ones tip toward you and lean on the crate's front. */
+  .crate-seg{flex-wrap:wrap; max-width:75%;}
+  .crate-card{overflow:hidden;}
+  .crate-stage{
+    position:relative; margin:14px auto 0; width:min(78%, 300px); aspect-ratio:1 / 1.32;
+    perspective:900px; perspective-origin:50% -30%; touch-action:pan-y; user-select:none; -webkit-user-select:none;
+    outline:none; cursor:grab;
+    /* Cut off at the crate's bottom edge only, so a flipped record drops down into the crate. */
+    clip-path:inset(-60% -12% 0 -12%);
+  }
+  .crate-stage:active{cursor:grabbing;}
+  .crate-box{position:absolute; left:0; right:0; bottom:0; aspect-ratio:1; transform-style:preserve-3d;}
+  /* The crate's front lip, drawn over the bottom of the records. */
+  .crate-stage::after{
+    content:""; position:absolute; left:-7%; right:-7%; bottom:0; height:13%; z-index:2000; border-radius:4px 4px 0 0;
+    background:linear-gradient(to bottom, color-mix(in srgb, var(--card-hi) 92%, #fff 8%), var(--card));
+    border:1px solid var(--line); box-shadow:0 -6px 14px rgba(0,0,0,0.45); pointer-events:none;
+  }
+  .crate-rec{
+    position:absolute; inset:0; transform-origin:50% 100%; transform-style:preserve-3d; will-change:transform;
+  }
+  .crate-face, .crate-back{
+    position:absolute; inset:0; border-radius:3px; overflow:hidden; backface-visibility:hidden; -webkit-backface-visibility:hidden;
+    box-shadow:0 2px 10px rgba(0,0,0,0.55); opacity:var(--op, 1);
+  }
+  .crate-face{background:var(--card-hi);}
+  .crate-face::after{content:""; position:absolute; inset:0; background:#000; opacity:var(--shade, 0); pointer-events:none;}
+  .crate-face img{width:100%; height:100%; object-fit:cover; display:block; pointer-events:none;}
+  .crate-face-text{
+    position:absolute; inset:0; display:flex; flex-direction:column; justify-content:center; padding:14%;
+    font-family:var(--font-body); font-size:12px; color:var(--ink-dim); text-align:center; gap:6px;
+  }
+  .crate-face-text b{font-family:var(--font-display); color:var(--ink); font-size:15px; font-weight:600;}
+  .crate-back{transform:rotateX(180deg); background:linear-gradient(160deg, #2a2620, #14110d);}
+  /* The record itself, peeking out of the top of the sleeve you're looking at. */
+  .crate-disc{
+    position:absolute; left:9%; right:9%; aspect-ratio:1; top:-13%; border-radius:50%; transform:translateZ(-1px);
+    background:radial-gradient(circle, var(--gold) 0 15%, #111 16% 18%, #1c1c1c 19% 40%, #111 41% 43%, #1b1b1b 44% 70%, #0d0d0d 71%);
+    opacity:0; transition:opacity .25s ease, top .3s ease;
+  }
+  .crate-rec.front .crate-disc{opacity:var(--op, 1); top:-17%;}
+  .crate-info{text-align:center; margin-top:22px; min-height:40px;}
+  .crate-title{font-family:var(--font-display); font-size:16px; font-weight:600; color:var(--ink);}
+  .crate-artist{font-size:12px; color:var(--ink-dim); margin-top:3px;}
+  .crate-controls{display:flex; align-items:center; gap:6px; margin-top:12px;}
+  .crate-arrow{
+    flex:none; width:34px; height:34px; border-radius:50%; background:var(--card-hi); border:1px solid var(--line);
+    color:var(--ink); font-size:20px; line-height:1; cursor:pointer;
+  }
+  .crate-letters{flex:1; display:flex; gap:2px; overflow-x:auto; scrollbar-width:none; justify-content:safe center;}
+  .crate-letters::-webkit-scrollbar{display:none;}
+  .crate-letters button{
+    flex:none; min-width:22px; padding:5px 3px; background:none; border:none; border-radius:5px; cursor:pointer;
+    font-family:var(--font-body); font-size:11px; color:var(--ink-dim);
+  }
+  .crate-letters button.active{color:var(--ink); background:var(--card-hi); font-weight:600;}
+  .crate-card .stats-clear{display:block; margin-top:8px;}
+  .crate-card .crate-remove{margin-top:2px; color:#B5654F; opacity:0.75;}
+  .crate-empty{line-height:1.6;}
+  .crate-add{margin-top:10px;}
+  .stats-tab.active{background:var(--gold); color:#17140F; border-color:var(--gold); font-weight:600;}
   #statsColors{display:flow-root;}   /* keeps the last card's margin inside, so its held height is exact */
   .stats-card{background:var(--card); border:1px solid var(--line); border-radius:var(--radius); padding:12px 12px 10px; margin-bottom:12px;}
   .stats-card-head{display:flex; align-items:center; justify-content:space-between; gap:10px; min-height:26px;}
@@ -451,6 +533,8 @@
   .check-group-sub{font-size:10.5px; color:var(--ink-dim); margin-top:2px; line-height:1.45;}
   .check-issue{padding:10px 0; border-bottom:1px solid var(--line);}
   .check-issue-album{font-size:13px; color:var(--ink); line-height:1.4;}
+  .check-scope{font-size:12px; color:var(--gold-dim); font-weight:600; margin:-4px 0 6px;}
+  .check-issue-list{font-size:10px; letter-spacing:0.08em; text-transform:uppercase; color:var(--gold-dim); margin-bottom:2px;}
   .check-issue-detail{font-size:10.5px; color:var(--ink-dim); margin-top:3px;}
   .check-issue-spotify{font-size:11px; color:var(--teal); margin-top:3px; line-height:1.4;}
   .check-issue-actions{display:flex; flex-wrap:wrap; gap:8px; margin-top:8px; align-items:center;}
@@ -550,6 +634,17 @@
   }
   .genre-chip button{background:none; border:none; color:var(--ink-dim); font-size:13px; line-height:1; padding:0; cursor:pointer;}
   .genre-add-row{display:flex; gap:8px;}
+  .filter-chip{margin-top:6px; font-size:12px; padding:6px 10px;}
+  .genre-filter-input{margin-top:6px;}
+  .genre-suggest{display:flex; flex-wrap:wrap; gap:6px; margin-top:8px;}
+  .genre-suggest:empty{display:none;}
+  .genre-suggest-opt{
+    display:inline-flex; align-items:center; gap:6px; background:var(--card); border:1px solid var(--line);
+    color:var(--ink); font-family:var(--font-body); font-size:11px; padding:5px 9px; border-radius:14px; cursor:pointer;
+  }
+  .genre-suggest-opt i{font-style:normal; color:var(--gold-dim); font-size:9.5px;}
+  .genre-suggest-opt span{color:var(--ink-dim); font-size:10px;}
+  .genre-suggest-none{font-size:11px; color:var(--ink-dim);}
   .genre-add-row input{
     flex:1; background:var(--bg); border:1px solid var(--line); color:var(--ink);
     font-family:var(--font-body); font-size:12px; padding:8px 10px; border-radius:8px;
@@ -573,9 +668,9 @@
   .dash-bar-fill{height:100%; background:var(--gold); border-radius:2px;}
   .dash-add{display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px; border-style:dashed; color:var(--ink-dim);}
   .dash-add-plus{font-size:22px; color:var(--gold); display:flex; justify-content:center;}
-  /* The folder icon follows the icon rule rather than the gold of the sibling "+". */
-  .dash-add-plus .icon{color:var(--ink-dim); transition:color .15s ease;}
-  .dash-add:active .dash-add-plus .icon{color:var(--teal);}
+  /* The "+" and the folder icon share the accent, and the same soft halo as the purple buttons. */
+  .dash-add-plus .icon{color:var(--gold);}
+  .dash-add-plus{filter:drop-shadow(0 0 1px rgba(255,255,255,0.6)) drop-shadow(0 0 5px color-mix(in srgb, var(--gold) 60%, transparent));}
   .dash-add .dash-title{color:var(--ink-dim);}
   .dash-card.has-kebab .dash-card-top{padding-right:26px;}
   .dash-delete{
@@ -790,6 +885,14 @@
         <label>Color</label>
         <div class="color-picks" id="reviewsFilterColor"></div>
       </div>
+      <div class="reviews-filter-row">
+        <label>Genre</label>
+        <div id="reviewsFilterGenre"></div>
+      </div>
+      <div class="reviews-filter-row hidden" id="reviewsArtistRow">
+        <label>Artist</label>
+        <div id="reviewsFilterArtist"></div>
+      </div>
     </div>
   </div>
   <div id="statsHeader" class="hidden">
@@ -797,6 +900,7 @@
       <h1>Stats</h1>
       <span class="reviews-count-inline" id="statsCount"></span>
     </div>
+    <div class="stats-tabs" id="statsTabs" role="tablist"></div>
   </div>
 </header>
 
@@ -910,7 +1014,7 @@
     <button class="btn-close" onclick="shareList()">Share this list</button>
   </div>
   <div class="modal-actions">
-    <button class="btn-close" onclick="checkListAgainstSpotify()">Check against Spotify</button>
+    <button class="btn-close" onclick="checkListAgainstSpotify(listOptionsTargetId)">Check against Spotify</button>
   </div>
   <div class="modal-actions">
     <button class="btn-close" onclick="closeAllModals()">Cancel</button>
@@ -930,6 +1034,9 @@
   <div class="modal-actions hidden" id="folderMoveRow">
     <button class="btn-close" onclick="moveFolderInOrder(-1)">&uarr; Move up</button>
     <button class="btn-close" onclick="moveFolderInOrder(1)">&darr; Move down</button>
+  </div>
+  <div class="modal-actions hidden" id="folderCheckRow">
+    <button class="btn-close" onclick="checkFolderAgainstSpotify()">Check folder against Spotify</button>
   </div>
   <div class="modal-actions">
     <button class="btn-close" onclick="closeAllModals()">Cancel</button>
@@ -1041,7 +1148,7 @@
     <input id="albumModalGenre" type="text" placeholder="e.g. Jazz">
   </div>
   <div class="modal-actions">
-    <button class="btn-close" onclick="closeAllModals()">Cancel</button>
+    <button class="btn-close" onclick="cancelAlbumModal()">Cancel</button>
     <button class="btn-save" onclick="saveAlbumModal()">Save</button>
   </div>
   <div class="modal-actions hidden" id="albumModalDeleteRow">
@@ -1067,6 +1174,7 @@
 
 <div class="modal" id="listCheckModal">
   <h2>Check against Spotify</h2>
+  <div class="check-scope" id="listCheckScope"></div>
   <p>Looks for albums Spotify can't find, spelling that differs from Spotify's, singles or compilations, and Various Artists. Nothing changes unless you tap.</p>
   <div class="sync-note" id="listCheckStatus"></div>
   <div id="listCheckBody"></div>
@@ -1490,7 +1598,9 @@ const RANGE_AXES = {
 };
 let reviewsRange = {rotation: null, distinctiveness: null, pull: null};
 let reviewsRangeAnchor = {rotation: null, distinctiveness: null, pull: null};
-let reviewsFilter = {vibe: "", decade: "", colors: []};   // colors: COVER_COLORS indexes, up to 3
+// colors: COVER_COLORS indexes, up to 3. vibe: a VIBE_EMOTES id, or "none" (from Stats).
+// genre: "g:<parent id>" | "s:<sub-genre id>" | "t:<your own tag>". artist: lowercased name.
+let reviewsFilter = {vibe: "", decade: "", colors: [], genre: "", artist: ""};
 
 function renderRangeFilter(axisKey){
   const axis = RANGE_AXES[axisKey];
@@ -1622,6 +1732,8 @@ function initReviewsHeader(){
   renderRangeFilter("pull");
   renderReviewsVibeFilter();
   renderReviewsColorFilter();
+  renderReviewsGenreFilter();
+  renderReviewsArtistFilter();
   updateFiltersToggleLabel();
 }
 function toggleReviewsFilters(){
@@ -1645,7 +1757,7 @@ function fitReviewsFilters(){
 window.addEventListener("resize", fitReviewsFilters);
 
 function updateFiltersToggleLabel(){
-  let activeCount = ["vibe", "decade"].filter(k => reviewsFilter[k]).length + (reviewsFilter.colors.length ? 1 : 0);
+  let activeCount = ["vibe", "decade", "genre", "artist"].filter(k => reviewsFilter[k]).length + (reviewsFilter.colors.length ? 1 : 0);
   activeCount += ["rotation", "distinctiveness", "pull"].filter(k => reviewsRange[k]).length;
   const btn = document.getElementById("filtersToggleBtn");
   if(!btn) return;
@@ -1689,6 +1801,7 @@ function renderReviewsVibeFilter(){
       '<img src="' + v.url + '" alt="">' +
     '</button>'
   ).join("");
+  if(reviewsFilter.vibe === "none") html += '<button class="review-vibe-opt vibe-all active" onclick="setReviewsVibeFilter(\'\')">No vibe</button>';
   el.innerHTML = html;
 }
 // Up to three colours. Matches the same way Stats counts: the album's main colour, its top two,
@@ -1718,6 +1831,103 @@ function toggleReviewsColorFilter(i){
   updateFiltersToggleLabel();
   renderReviewsResultsArea();
 }
+function reviewVibeMatches(r, vibe){
+  if(!vibe) return true;
+  if(vibe === "none") return !VIBE_EMOTES.some(v => v.id === r.vibe);
+  return r.vibe === vibe;
+}
+
+/* Genre: one pick, from a search over what you've actually logged — genres and sub-genres from
+   the genre list (matched the way the Genres stat counts them) and your own tags it doesn't know. */
+function reviewGenreMatches(r, token){
+  if(!token) return true;
+  const kind = token.slice(0, 2), id = token.slice(2);
+  if(kind === "t:") return (r.genres || []).some(g => String(g).toLowerCase().trim() === id);
+  const gi = genreIndex();
+  return genresForReview(r).hits.some(h => kind === "s:" ? h.sub === id : gi.tree[h.pi].id === id);
+}
+function reviewGenreOptions(){
+  const gi = genreIndex(), counts = {}, labels = {};
+  const add = (token, label) => { counts[token] = (counts[token] || 0) + 1; labels[token] = label; };
+  Object.values(loadReviews()).forEach(r => {
+    const g = genresForReview(r), seen = {};
+    const once = (token, label) => { if(!seen[token]){ seen[token] = 1; add(token, label); } };
+    g.hits.forEach(h => {
+      const p = gi.tree[h.pi];
+      once("g:" + p.id, p.label);
+      // A sub-genre named like its parent ("Pop" under Pop) would just be a second "Pop".
+      if(h.sub && gi.subs[h.sub].sub.label !== p.label) once("s:" + h.sub, gi.subs[h.sub].sub.label);
+    });
+    (r.genres || []).forEach(t => {
+      const tag = String(t).toLowerCase().trim();
+      if(tag && !genreTagHit(gi, tag)) once("t:" + tag, tag);
+    });
+  });
+  return Object.keys(counts).map(k => ({token: k, label: labels[k], count: counts[k]}))
+    .sort((a, b) => b.count - a.count || a.label.localeCompare(b.label));
+}
+function reviewGenreFilterLabel(token){
+  if(!token) return "";
+  const kind = token.slice(0, 2), id = token.slice(2), gi = genreIndex();
+  if(kind === "t:") return id;
+  if(kind === "s:") return gi.subs[id] ? gi.subs[id].sub.label : id;
+  const p = gi.tree.find(x => x.id === id);
+  return p ? p.label : id;
+}
+function renderReviewsGenreFilter(){
+  const el = document.getElementById("reviewsFilterGenre");
+  if(!el) return;
+  if(reviewsFilter.genre){
+    el.innerHTML = '<span class="genre-chip filter-chip">' + escapeHtml(reviewGenreFilterLabel(reviewsFilter.genre)) +
+      '<button type="button" aria-label="Clear genre" onclick="setReviewsGenreFilter(\'\')">&times;</button></span>';
+    return;
+  }
+  el.innerHTML = '<input class="reviews-search genre-filter-input" id="reviewsGenreInput" type="text" placeholder="Search genres…"' +
+      ' autocapitalize="off" autocorrect="off" oninput="renderReviewsGenreSuggest()" onfocus="renderReviewsGenreSuggest()">' +
+    '<div class="genre-suggest" id="reviewsGenreSuggest"></div>';
+}
+const GENRE_SUGGEST_MAX = 10;
+function renderReviewsGenreSuggest(){
+  const input = document.getElementById("reviewsGenreInput");
+  const box = document.getElementById("reviewsGenreSuggest");
+  if(!input || !box) return;
+  const q = input.value.trim().toLowerCase();
+  const opts = reviewGenreOptions().filter(o => !q || o.label.toLowerCase().indexOf(q) !== -1)
+    // Starts-with first once you're typing, so "ja" puts Jazz above Ninja Tune.
+    .sort((a, b) => q ? (b.label.toLowerCase().indexOf(q) === 0) - (a.label.toLowerCase().indexOf(q) === 0) : 0)
+    .slice(0, GENRE_SUGGEST_MAX);
+  box.innerHTML = opts.length
+    ? opts.map(o => '<button type="button" class="genre-suggest-opt" onclick="setReviewsGenreFilter(' + escapeHtml(JSON.stringify(o.token)) + ')">' +
+        escapeHtml(o.label) + (o.token.indexOf("s:") === 0 ? '' : o.token.indexOf("t:") === 0 ? ' <i>tag</i>' : '') +
+        '<span>' + o.count + '</span></button>').join("")
+    : '<div class="genre-suggest-none">No logged genre matches</div>';
+}
+function setReviewsGenreFilter(token){
+  reviewsFilter.genre = token || "";
+  renderReviewsGenreFilter();
+  updateFiltersToggleLabel();
+  renderReviewsResultsArea();
+}
+function reviewsArtistLabel(){
+  const r = Object.values(loadReviews()).find(x => String(x.artist || "").toLowerCase().trim() === reviewsFilter.artist);
+  return r ? r.artist : reviewsFilter.artist;
+}
+// Only shown while set: it's reached from an artist's covers on Stats.
+function renderReviewsArtistFilter(){
+  const row = document.getElementById("reviewsArtistRow");
+  if(!row) return;
+  row.classList.toggle("hidden", !reviewsFilter.artist);
+  document.getElementById("reviewsFilterArtist").innerHTML = reviewsFilter.artist
+    ? '<span class="genre-chip filter-chip">' + escapeHtml(reviewsArtistLabel()) +
+      '<button type="button" aria-label="Clear artist" onclick="setReviewsArtistFilter(\'\')">&times;</button></span>'
+    : '';
+}
+function setReviewsArtistFilter(name){
+  reviewsFilter.artist = String(name || "").toLowerCase().trim();
+  renderReviewsArtistFilter();
+  updateFiltersToggleLabel();
+  renderReviewsResultsArea();
+}
 function setReviewsVibeFilter(id){
   reviewsFilter.vibe = id;
   renderReviewsVibeFilter();
@@ -1730,8 +1940,10 @@ function getFilteredReviews(){
     reviewMatchesRange(r, "rotation") &&
     reviewMatchesRange(r, "distinctiveness") &&
     reviewMatchesRange(r, "pull") &&
-    (!reviewsFilter.vibe || r.vibe === reviewsFilter.vibe) &&
+    reviewVibeMatches(r, reviewsFilter.vibe) &&
     reviewColorsMatch(r, reviewsFilter.colors) &&
+    reviewGenreMatches(r, reviewsFilter.genre) &&
+    (!reviewsFilter.artist || String(r.artist || "").toLowerCase().trim() === reviewsFilter.artist) &&
     reviewDecadeMatches(r, reviewsFilter.decade) &&
     (!reviewsSearch ||
       r.artist.toLowerCase().indexOf(reviewsSearch) !== -1 ||
@@ -1837,8 +2049,10 @@ function reviewsFilterLabel(){
     const lbl = rangeLabelFor(k);
     if(lbl) parts.push(lbl);
   });
-  if(reviewsFilter.vibe) parts.push("chosen vibe");
+  if(reviewsFilter.vibe) parts.push(reviewsFilter.vibe === "none" ? "no vibe" : "chosen vibe");
   if(reviewsFilter.colors.length) parts.push(colorSetLabel(reviewsFilter.colors).toLowerCase() + " covers");
+  if(reviewsFilter.genre) parts.push(reviewGenreFilterLabel(reviewsFilter.genre));
+  if(reviewsFilter.artist) parts.push(reviewsArtistLabel());
   return parts.length ? "Reviewed: " + parts.join(" / ") : "All Reviewed Albums";
 }
 function saveReviewsFilterAsList(){
@@ -2375,7 +2589,7 @@ function checkCoverColorsVersion(){
   let changed = false;
   Object.keys(cache).forEach(k => {
     const e = cache[k];
-    if(e && typeof e === "object" && e.colors !== undefined && e.colors !== null){ e.colors = null; changed = true; }
+    if(e && typeof e === "object" && e.colors !== undefined && e.colors !== null){ e.colors = null; e.hues = undefined; changed = true; }
   });
   if(changed) saveSpotifyAlbumCache();
   try{ localStorage.setItem(FLAG, String(COVER_COLORS_VERSION)); }catch(e){}
@@ -2623,9 +2837,58 @@ function storeCoverColors(artist, title, packed){
   entry.colors = packed;
   scheduleSpotifyCacheSave();
 }
+/* The real colours behind a reading: for each colour it kept, the average of the cover's own
+   pixels in that colour, so stars can wear the cover's actual blue rather than the swatch blue.
+   Stored as "packed:rrggbb,rrggbb" so it's only ever used with the reading it was taken for —
+   a re-read (or a classifier version bump) makes it stale on its own. Doesn't touch the reading. */
+function coverActualColors(img, packed){
+  const list = unpackCoverColors(packed);
+  const px = list && coverSamplePixels(img);
+  if(!px) return null;
+  const n = COVER_COLORS.length;
+  const sum = new Float64Array(n * 4), alt = new Float64Array(n * 4);
+  const want = list.map(c => c.i);
+  for(let i = 0; i < px.length; i += 4){
+    if(px[i + 3] < 128) continue;
+    const r = px[i], g = px[i + 1], b = px[i + 2];
+    const mx = Math.max(r, g, b) / 255, c = mx - Math.min(r, g, b) / 255;
+    const w = 1 + 2 * c;   // vivid pixels count for more: they're what the eye picks out
+    const k = coverPixelColor(r, g, b);
+    sum[k * 4] += r * w; sum[k * 4 + 1] += g * w; sum[k * 4 + 2] += b * w; sum[k * 4 + 3] += w;
+    // A colour the reading got from faint tints has few pixels of its own: near-hue ones stand in.
+    if(mx >= 0.16 && c / mx >= 0.08){
+      const h = rgbToHsl(r, g, b)[0];
+      want.forEach(j => {
+        const ch = COVER_COLOR_HUES[j];
+        if(ch === null || Math.abs(((h - ch) % 360 + 540) % 360 - 180) > 40) return;
+        alt[j * 4] += r * w; alt[j * 4 + 1] += g * w; alt[j * 4 + 2] += b * w; alt[j * 4 + 3] += w;
+      });
+    }
+  }
+  const hex = v => Math.round(Math.max(0, Math.min(255, v))).toString(16).padStart(2, "0");
+  return packed + ":" + list.map(c => {
+    const src = sum[c.i * 4 + 3] > 0 ? sum : alt[c.i * 4 + 3] > 0 ? alt : null;
+    if(!src) return COVER_COLORS[c.i].hex.replace("#", "").toLowerCase();
+    const w = src[c.i * 4 + 3];
+    return hex(src[c.i * 4] / w) + hex(src[c.i * 4 + 1] / w) + hex(src[c.i * 4 + 2] / w);
+  }).join(",");
+}
+function cachedCoverActualColors(artist, title, packed){
+  const entry = coverCacheEntry(artist, title);
+  const v = entry && entry.hues;
+  return typeof v === "string" && v.split(":")[0] === String(packed) ? v : null;
+}
+function storeCoverActualColors(artist, title, value){
+  const entry = coverCacheEntry(artist, title);
+  if(!entry || !value) return;
+  entry.hues = value;
+  scheduleSpotifyCacheSave();
+}
+// What a starred row carries: the real colours when they've been read, else just the reading.
 function coverColorsAttr(artist, title){
   const packed = cachedCoverColorsPacked(artist, title);
-  return packed === null ? "" : String(packed);
+  if(packed === null) return "";
+  return cachedCoverActualColors(artist, title, packed) || String(packed);
 }
 
 /* Star colours for the CURRENT theme. The theme's own --star sets the brightness everything is
@@ -2643,9 +2906,29 @@ function starColorForCat(i){
   const s = COVER_NEUTRALS.indexOf(i) !== -1 ? 0 : Math.min(c[1], 0.55);
   return "hsl(" + Math.round(c[0]) + "," + Math.round(s * 100) + "%," + Math.round(l * 100) + "%)";
 }
-function starPaletteFor(packed){
-  const list = unpackCoverColors(packed);
-  return list ? list.map(c => ({color: starColorForCat(c.i), share: c.share})) : null;
+/* A star in one of the cover's own colours, kept readable on the dark rows: the hue and
+   saturation are the cover's, and its lightness is squeezed into a band the theme's star
+   colour sets, so black covers still give visible (dark grey) stars and white ones don't glare.
+   Quantised a little so rows share rasterised star sprites. */
+function starColorForHex(hex){
+  const base = starThemeBase();
+  const c = hexToHsl(hex);
+  const lo = Math.max(0.24, base[2] * 0.65), hi = 0.8;
+  const l = lo + (hi - lo) * c[2];
+  const s = Math.min(c[1], 0.85);
+  const q = (v, step) => Math.round(v / step) * step;
+  return "hsl(" + (q(c[0], 6) % 360) + "," + q(s * 100, 4) + "%," + q(l * 100, 3) + "%)";
+}
+// attr: "packed" (categories only — falls back to the category's swatch) or "packed:rrggbb,…".
+function starPaletteFor(attr){
+  const parts = String(attr || "").split(":");
+  const list = unpackCoverColors(parts[0]);
+  if(!list) return null;
+  const real = parts[1] ? parts[1].split(",") : [];
+  return list.map((c, k) => ({
+    color: /^[0-9a-f]{6}$/i.test(real[k] || "") ? starColorForHex("#" + real[k]) : starColorForCat(c.i),
+    share: c.share
+  }));
 }
 // Hands out a row's stars between its cover's colours in proportion to their share, largest
 // remainder first, so ten stars on a 60/25/15 cover come out 6, 3 and 1.
@@ -2684,10 +2967,16 @@ document.addEventListener("load", function(ev){
     storeCoverColors(artist, title, packed);
   }
   if(!row.hasAttribute("data-stars")) return;
-  row.setAttribute("data-star-colors", String(packed));
+  let attr = cachedCoverActualColors(artist, title, packed);
+  if(!attr){
+    attr = coverActualColors(img, packed);
+    if(attr) storeCoverActualColors(artist, title, attr);
+    else attr = String(packed);
+  }
+  row.setAttribute("data-star-colors", attr);
   const st = row._starState;
   if(st){
-    st.palette = starPaletteFor(packed);
+    st.palette = starPaletteFor(attr);
     starAssignColors(st);
     starDraw(st);
   }
@@ -3678,6 +3967,8 @@ function render(){
   else if(mode === "albums") renderAlbums();
 }
 function switchSection(s){
+  // Lists again while a list is open: back out to the list of lists, like the back arrow.
+  if(s === "lists" && section === "lists" && mode === "albums"){ goDashboard(); return; }
   section = s;
   window.scrollTo(0, 0);
   setActiveTab(s);
@@ -3691,15 +3982,22 @@ function switchSection(s){
   }
   render();
 }
+// Where the list of lists was scrolled when a list was opened from it, so coming back lands there.
+let dashScrollY = 0;
 function goDashboard(){
+  const fromList = section === "lists" && mode === "albums";
   section = "lists";
+  setActiveTab("lists");
   mode = "dashboard";
   localStorage.setItem("ll_mode", "dashboard");
   render();
+  window.scrollTo(0, fromList ? dashScrollY : 0);
 }
 function goList(id){
   const found = getAllLists().find(l => l.id === id);
   if(!found) return;
+  const fromDash = section === "lists" && mode === "dashboard";
+  if(fromDash) dashScrollY = window.scrollY;
   section = "lists";
   setActiveTab("lists");
   activeList = found;
@@ -3710,6 +4008,7 @@ function goList(id){
   localStorage.setItem("ll_active_list_id", activeList.id);
   setListTitle();
   render();
+  if(fromDash) window.scrollTo(0, 0);
 }
 
 // The open list's name as a plain header title — switching lists goes through the back button.
@@ -4208,10 +4507,15 @@ function fillStatsColors(){
 }
 
 // From a Stats cover: the Logged tab, every other filter cleared, showing just this colour set.
-function openLoggedWithColors(key){
-  reviewsFilter.vibe = "";
+function openLoggedWithColors(key){ openLoggedWith({colors: key ? key.split("-").map(Number) : []}); }
+// From a Stats cover: the Logged tab with every filter cleared but the one that card shows
+// ({colors, vibe, genre, artist}), so the list matches what you were looking at.
+function openLoggedWith(f){
+  reviewsFilter.vibe = f.vibe || "";
   reviewsFilter.decade = "";
-  reviewsFilter.colors = key ? key.split("-").map(Number) : [];
+  reviewsFilter.colors = f.colors || [];
+  reviewsFilter.genre = f.genre || "";
+  reviewsFilter.artist = f.artist ? String(f.artist).toLowerCase().trim() : "";
   Object.keys(reviewsRange).forEach(k => { reviewsRange[k] = null; reviewsRangeAnchor[k] = null; });
   reviewsSearch = "";
   const input = document.getElementById("reviewsSearchInput");
@@ -4295,12 +4599,10 @@ function setStatsGenreSort(s){
   statsGenreSort = s;
   fillStatsGenres();
 }
-function genreCoverHtml(e){
-  const label = escapeHtml(e.r.artist + " – " + e.r.title);
-  const url = cachedCoverUrl(e.r.artist, e.r.title);
-  return '<button class="color-example" title="' + label + '" aria-label="' + label + '" onclick="openReviewModal(' +
-    escapeHtml(JSON.stringify(e.r.artist)) + ',' + escapeHtml(JSON.stringify(e.r.title)) + ')">' +
-    (url ? '<img src="' + escapeHtml(url) + '" alt="" loading="lazy">' : '<span class="genre-cover-text">' + escapeHtml(e.r.title) + '</span>') + '</button>';
+// token: the Logged genre filter these covers open (unsorted covers open their review instead,
+// which is where you'd add a genre).
+function genreCoverHtml(e, token){
+  return statsCoverHtml(e.r.artist, e.r.title, "", token ? "openLoggedWith({genre: " + escapeHtml(JSON.stringify(token)) + "})" : null);
 }
 function genreRowsHtml(rows, activeId, onclick){
   if(!rows.length) return '';
@@ -4328,10 +4630,10 @@ function fillStatsGenres(){
   const gi = genreIndex();
   const reviews = Object.values(loadReviews());
   const parents = gi.tree.map(() => null), subs = {};
-  const unsorted = statsNewBucket(), unknownTags = {};
+  const unsorted = statsNewBucket(), unknownTags = {}, collectionTags = collectionTagSet();
   reviews.forEach(r => {
     const g = genresForReview(r);
-    g.unknown.forEach(t => { if(t) unknownTags[t] = (unknownTags[t] || 0) + 1; });
+    g.unknown.forEach(t => { if(t && !collectionTags.has(t)) unknownTags[t] = (unknownTags[t] || 0) + 1; });
     if(!g.hits.length){ statsAddToBucket(unsorted, r); return; }
     const seenP = {};
     g.hits.forEach(h => {
@@ -4388,7 +4690,8 @@ function fillStatsGenres(){
       '<span class="stats-readout"><b>' + focus.albums + '</b> albums · avg <b>' + statsFmt(statsCompAvg(focus)) + '</b></span>' +
     '</div>' +
     '<div class="stats-legend">' + statsLegendHtml(focus) + '</div>' +
-    '<div class="color-examples">' + picks.map(genreCoverHtml).join("") + '</div>';
+    '<div class="color-examples">' + picks.map(e => genreCoverHtml(e, sel.pi < 0 ? null
+      : statsGenreSub ? "s:" + statsGenreSub : "g:" + gi.tree[sel.pi].id)).join("") + '</div>';
   host.innerHTML = html + '</div>';
 }
 
@@ -4562,11 +4865,12 @@ function statsListenTime(albums){
 function statsTileHtml(num, label){
   return '<div class="taste-tile"><div class="taste-tile-num">' + num + '</div><div class="taste-tile-label">' + label + '</div></div>';
 }
-function statsCoverHtml(artist, title, note){
+// onclick: JS to run on tap (already attribute-safe); default opens the album's review.
+function statsCoverHtml(artist, title, note, onclick){
   const label = escapeHtml(artist + " – " + title + (note ? " · " + note : ""));
   const url = cachedCoverUrl(artist, title);
-  return '<button class="color-example" title="' + label + '" aria-label="' + label + '" onclick="openReviewModal(' +
-    escapeHtml(JSON.stringify(artist)) + ',' + escapeHtml(JSON.stringify(title)) + ')">' +
+  return '<button class="color-example" title="' + label + '" aria-label="' + label + '" onclick="' + (onclick ||
+    'openReviewModal(' + escapeHtml(JSON.stringify(artist)) + ',' + escapeHtml(JSON.stringify(title)) + ')') + '">' +
     (url ? '<img src="' + escapeHtml(url) + '" alt="" loading="lazy">' : '<span class="genre-cover-text">' + escapeHtml(title) + '</span>') + '</button>';
 }
 // rows: [{id, nameHtml, count, avg, muted}]
@@ -4813,7 +5117,8 @@ function fillStatsVibes(){
       (topGenres.length && mins.length ? ' · ' : '') +
       (mins.length ? 'avg length ' + statsAlbumLen(mins.reduce((a, b) => a + b, 0) / mins.length) : '') +
     '</div>' : '') +
-    '<div class="color-examples">' + picks.map(e => statsCoverHtml(e.r.artist, e.r.title, e.score ? "score " + e.score.toFixed(1) : "")).join("") + '</div>';
+    '<div class="color-examples">' + picks.map(e => statsCoverHtml(e.r.artist, e.r.title, e.score ? "score " + e.score.toFixed(1) : "",
+      "openLoggedWith({vibe: " + escapeHtml(JSON.stringify(sel.id)) + "})")).join("") + '</div>';
   host.innerHTML = html + '</div>';
   host.querySelectorAll(".vibe-still").forEach(c => drawStillFrame(c, c.dataset.vibeUrl));
 }
@@ -4889,8 +5194,10 @@ function fillStatsArtists(model){
         (sel.plays ? ' · ' + sel.plays + ' listens · ' + statsListenTime(sel.list).text : '') + '</span>' +
     '</div>' +
     (sel.b.albums ? '<div class="stats-legend">' + statsLegendHtml(sel.b) + '</div>' : '') +
+    // Logged covers open Logged on this artist; ones you've only heard open their review, to log them.
     '<div class="color-examples">' + picks.map(e => statsCoverHtml(e.artist, e.title,
-      (e.score !== null ? "score " + e.score.toFixed(1) : "not logged") + (e.listens ? " · " + e.listens + " listens" : ""))).join("") + '</div>';
+      (e.score !== null ? "score " + e.score.toFixed(1) : "not logged") + (e.listens ? " · " + e.listens + " listens" : ""),
+      e.r ? "openLoggedWith({artist: " + escapeHtml(JSON.stringify(e.r.artist)) + "})" : null)).join("") + '</div>';
   host.innerHTML = html + '</div>';
 }
 
@@ -5252,50 +5559,360 @@ function fillStatsTaste(){
   host.innerHTML = html + '</div>';
 }
 
+/* One stat at a time, picked from a row of chips under the title that scrolls sideways. Only
+   the picked one is built, so the page is exactly as long as it is. */
+const STATS_VIEWS = [
+  {id: "timeline", label: "Years", host: "statsTimeline"},
+  {id: "weeks", label: "Weeks", host: "statsWeeks"},
+  {id: "colors", label: "Colors", host: "statsColors"},
+  {id: "genres", label: "Genres", host: "statsGenres"},
+  {id: "vibes", label: "Vibes", host: "statsVibes"},
+  {id: "artists", label: "Artists", host: "statsArtists"},
+  {id: "collection", label: "Collection", host: "statsCollection"},
+  {id: "length", label: "Length", host: "statsLength"},
+  {id: "taste", label: "Critics", host: "statsTaste"}
+];
+let statsView = "timeline";
+try{
+  const v = localStorage.getItem("ll_stats_view");
+  if(STATS_VIEWS.some(x => x.id === v)) statsView = v;
+}catch(e){}
+function setStatsView(id){
+  if(id === statsView) return;
+  statsView = id;
+  try{ localStorage.setItem("ll_stats_view", id); }catch(e){}
+  window.scrollTo(0, 0);
+  renderStats();
+}
+function renderStatsTabs(){
+  const el = document.getElementById("statsTabs");
+  if(!el) return;
+  el.innerHTML = STATS_VIEWS.map(v =>
+    '<button role="tab" aria-selected="' + (v.id === statsView) + '" class="stats-tab' + (v.id === statsView ? ' active' : '') +
+      '" onclick="setStatsView(\'' + v.id + '\')">' + v.label + '</button>').join("");
+  const active = el.querySelector(".stats-tab.active");
+  // Keep the picked chip in view, without nudging the page itself.
+  if(active) el.scrollLeft = Math.max(0, active.offsetLeft - (el.clientWidth - active.offsetWidth) / 2);
+}
 function renderStats(){
   const content = document.getElementById("content");
   if(section !== "stats") return;
   const reviews = Object.values(loadReviews());
   document.getElementById("statsCount").textContent = reviews.length ? reviews.length.toLocaleString() + " logged" : "";
+  renderStatsTabs();
   if(!reviews.length){
     content.innerHTML = '<div class="empty-hint">Log albums to see stats.</div>';
     return;
   }
-  // Year / Decade only drives the charts under it, so it sits with them and scrolls away
-  // rather than riding in the pinned header over the colour cards.
-  content.innerHTML =
-    '<div class="count-picker stats-span">' +
-      '<button class="count-btn' + (statsSpan === "year" ? ' active' : '') + '" onclick="setStatsSpan(\'year\')">Year</button>' +
-      '<button class="count-btn' + (statsSpan === "decade" ? ' active' : '') + '" onclick="setStatsSpan(\'decade\')">Decade</button>' +
-    '</div>' +
-    '<div id="statsTimeline"></div><div id="statsWeeks"></div><div id="statsColors"></div><div id="statsGenres"></div>' +
-    '<div id="statsVibes"></div><div id="statsArtists"></div><div id="statsLength"></div><div id="statsTaste"></div>';
+  const view = STATS_VIEWS.find(v => v.id === statsView) || STATS_VIEWS[0];
+  // Year / Decade only drives the timeline charts, so it sits with them.
+  content.innerHTML = (view.id === "timeline"
+    ? '<div class="count-picker stats-span">' +
+        '<button class="count-btn' + (statsSpan === "year" ? ' active' : '') + '" onclick="setStatsSpan(\'year\')">Year</button>' +
+        '<button class="count-btn' + (statsSpan === "decade" ? ' active' : '') + '" onclick="setStatsSpan(\'decade\')">Decade</button>' +
+      '</div>' : '') +
+    '<div id="' + view.host + '"></div>';
   statsKnownTracks = null;
-  const model = statsWeekModel();
-  fillStatsTimeline();
-  fillStatsWeeks(model);
-  fillStatsColors();
-  fillStatsGenres();
-  fillStatsVibes();
-  fillStatsArtists(model);
-  fillStatsLength(model);
-  fillStatsTaste();
-  statsReadCovers(reviews);
-  statsFetchTaste(reviews);
-  statsFetchLengths(model);
+  // Each fill skips quietly when its card isn't the one on the page.
+  const needsModel = ["weeks", "artists", "length"].indexOf(view.id) !== -1;
+  const model = needsModel ? statsWeekModel() : null;
+  if(view.id === "timeline") fillStatsTimeline();
+  if(view.id === "weeks") fillStatsWeeks(model);
+  if(view.id === "colors"){ fillStatsColors(); statsReadCovers(reviews); }
+  if(view.id === "genres") fillStatsGenres();
+  if(view.id === "vibes") fillStatsVibes();
+  if(view.id === "artists") fillStatsArtists(model);
+  if(view.id === "collection") fillStatsCollection();
+  if(view.id === "length") fillStatsLength(model);
+  if(view.id === "taste"){ fillStatsTaste(); statsFetchTaste(reviews); }
+  if(model) statsFetchLengths(model);
   // Covers for albums you've heard but not logged, so the week's picks aren't blank squares.
-  const bare = [];
-  model.weeks.slice(-STATS_WEEKS_SHOWN).forEach(x => x.albums.forEach(a => {
-    if(!a.r && !cachedCoverUrl(a.artist, a.title)) bare.push({artist: a.artist, title: a.title});
-  }));
-  if(bare.length) hydrateMissingCovers(bare);
+  if(view.id === "weeks"){
+    const bare = [];
+    model.weeks.slice(-STATS_WEEKS_SHOWN).forEach(x => x.albums.forEach(a => {
+      if(!a.r && !cachedCoverUrl(a.artist, a.title)) bare.push({artist: a.artist, title: a.title});
+    }));
+    if(bare.length) hydrateMissingCovers(bare);
+  }
 }
 let statsResizeTimer = null;
 window.addEventListener("resize", () => {
   if(section !== "stats") return;
   clearTimeout(statsResizeTimer);
-  statsResizeTimer = setTimeout(() => { fillStatsTimeline(); fillStatsWeeks(statsWeekModel()); }, 150);
+  statsResizeTimer = setTimeout(() => {
+    if(statsView === "timeline") fillStatsTimeline();
+    if(statsView === "weeks") fillStatsWeeks(statsWeekModel());
+  }, 150);
 });
+
+/* ---------- STATS: COLLECTION ----------
+   A crate of records you can flip through. A collection is any Logged genre filter token —
+   "t:vinyl" (your own tag, the default), or a genre/sub-genre — so it's the same albums the
+   Logged genre filter would show for it. Filed A–Z by artist like a record bin ("The" ignored),
+   then by year. Swipe sideways (or use the arrows) to flip; tap the front record to open it. */
+const COLLECTIONS_KEY = "ll_collections";
+const CRATE_BEHIND = 7;    // records drawn behind the front one
+const CRATE_FLIPPED = 1;   // the record being flipped away, while it goes
+const CRATE_SWIPE_PX = 70; // drag distance per record
+let statsCollectionSel = null;
+let statsCollectionAdding = false;
+const cratePosBy = {};      // collection token -> record index, kept while the page is open
+let crate = null;           // {token, items, pos, els: Map, stage, drag}
+
+function loadCollections(){
+  try{
+    const v = JSON.parse(localStorage.getItem(COLLECTIONS_KEY));
+    if(Array.isArray(v)) return v.filter(x => typeof x === "string" && /^[tgs]:/.test(x));
+  }catch(e){}
+  return ["t:vinyl"];
+}
+function saveCollections(list){ return saveUserData(COLLECTIONS_KEY, JSON.stringify(list)); }
+// Your own tags that name a collection: not genres, so the Genres stat doesn't list them as unknown.
+function collectionTagSet(){
+  const set = new Set();
+  loadCollections().forEach(t => { if(t.indexOf("t:") === 0) set.add(t.slice(2)); });
+  return set;
+}
+function crateSortKey(artist){ return String(artist || "").toLowerCase().trim().replace(/^the\s+/, ""); }
+function crateLetter(artist){
+  const c = crateSortKey(artist).charAt(0).toUpperCase();
+  return /[A-Z]/.test(c) ? c : "#";
+}
+function collectionItems(token){
+  return Object.values(loadReviews()).filter(r => reviewGenreMatches(r, token)).sort((a, b) =>
+    crateSortKey(a.artist).localeCompare(crateSortKey(b.artist)) ||
+    (parseInt(a.year, 10) || 9999) - (parseInt(b.year, 10) || 9999) ||
+    String(a.title).localeCompare(String(b.title)));
+}
+function setStatsCollection(token){
+  if(crate) cratePosBy[crate.token] = crate.pos;
+  statsCollectionSel = token;
+  statsCollectionAdding = false;
+  fillStatsCollection();
+}
+function toggleCollectionAdd(){ statsCollectionAdding = !statsCollectionAdding; fillStatsCollection(); }
+function addCollection(token){
+  const list = loadCollections();
+  if(list.indexOf(token) === -1){ list.push(token); saveCollections(list); }
+  setStatsCollection(token);
+}
+function removeCollection(token){
+  if(!confirm("Remove the \"" + reviewGenreFilterLabel(token) + "\" collection? Your tags stay as they are.")) return;
+  saveCollections(loadCollections().filter(t => t !== token));
+  statsCollectionSel = null;
+  fillStatsCollection();
+}
+
+function fillStatsCollection(){
+  const host = document.getElementById("statsCollection");
+  if(!host) return;
+  const list = loadCollections();
+  if(list.indexOf(statsCollectionSel) === -1) statsCollectionSel = list[0] || null;
+  const token = statsCollectionSel;
+  let html = '<div class="stats-card crate-card">' +
+    '<div class="stats-card-head">' +
+      '<div class="stats-seg crate-seg">' +
+        list.map(t => '<button class="' + (t === token ? "active" : "") + '" onclick="setStatsCollection(' +
+          escapeHtml(JSON.stringify(t)) + ')">' + escapeHtml(reviewGenreFilterLabel(t)) + '</button>').join("") +
+        '<button class="' + (statsCollectionAdding ? "active" : "") + '" onclick="toggleCollectionAdd()" aria-label="New collection">+</button>' +
+      '</div>' +
+      '<span class="stats-readout" id="crateCount"></span>' +
+    '</div>';
+  if(statsCollectionAdding || !token){
+    const have = new Set(list);
+    const opts = reviewGenreOptions().filter(o => !have.has(o.token));
+    html += '<div class="genre-note">Start a collection from one of your tags or genres. Any album you tag with it ' +
+      'in its review lands in the crate.</div>' +
+      '<div class="genre-suggest crate-add">' + (opts.length
+        ? opts.slice(0, 30).map(o => '<button type="button" class="genre-suggest-opt" onclick="addCollection(' + escapeHtml(JSON.stringify(o.token)) + ')">' +
+            escapeHtml(o.label) + (o.token.indexOf("t:") === 0 ? ' <i>tag</i>' : '') + '<span>' + o.count + '</span></button>').join("")
+        : '<div class="genre-suggest-none">No other tags or genres logged yet</div>') + '</div>';
+    host.innerHTML = html + '</div>';
+    crate = null;
+    return;
+  }
+  const items = collectionItems(token);
+  if(!items.length){
+    const tagHint = token.indexOf("t:") === 0
+      ? 'Add the tag “' + escapeHtml(token.slice(2)) + '” to an album’s genres in its review and it’ll be filed here.'
+      : 'No logged albums in this genre yet.';
+    html += '<div class="stats-empty crate-empty">This crate is empty.<br>' + tagHint + '</div>';
+    if(list.length) html += '<button class="stats-clear" onclick="removeCollection(' + escapeHtml(JSON.stringify(token)) + ')">Remove collection</button>';
+    host.innerHTML = html + '</div>';
+    crate = null;
+    return;
+  }
+  // Letter dividers for the letters this crate has: tap one to jump there.
+  const letters = [];
+  items.forEach((r, i) => { const L = crateLetter(r.artist); if(!letters.length || letters[letters.length - 1].L !== L) letters.push({L, i}); });
+  html += '<div class="crate-stage" id="crateStage" tabindex="0" aria-label="Record crate: swipe or use arrow keys to flip">' +
+      '<div class="crate-box"></div>' +
+    '</div>' +
+    '<div class="crate-info" id="crateInfo"></div>' +
+    '<div class="crate-controls">' +
+      '<button class="crate-arrow" onclick="crateStep(-1)" aria-label="Previous record">‹</button>' +
+      '<div class="crate-letters">' + letters.map(x =>
+        '<button data-letter="' + x.L + '" onclick="crateJump(' + x.i + ')">' + x.L + '</button>').join("") + '</div>' +
+      '<button class="crate-arrow" onclick="crateStep(1)" aria-label="Next record">›</button>' +
+    '</div>' +
+    '<button class="stats-clear" onclick="openLoggedWith({genre: ' + escapeHtml(JSON.stringify(token)) + '})">See all in Logged</button>' +
+    '<button class="stats-clear crate-remove" onclick="removeCollection(' + escapeHtml(JSON.stringify(token)) + ')">Remove collection</button>';
+  host.innerHTML = html + '</div>';
+
+  const stage = document.getElementById("crateStage");
+  const start = Math.min(cratePosBy[token] || 0, items.length - 1);
+  crate = {token, items, pos: start, target: start, els: new Map(), stage, drag: null, anim: 0};
+  wireCrate(stage);
+  crateLayout(true);
+  const bare = items.filter(r => !cachedCoverUrl(r.artist, r.title)).map(r => ({artist: r.artist, title: r.title}));
+  if(bare.length) hydrateMissingCovers(bare);
+}
+
+function crateRecordEl(r){
+  const el = document.createElement("div");
+  el.className = "crate-rec";
+  const url = cachedCoverUrl(r.artist, r.title);
+  el.innerHTML = '<div class="crate-disc"></div>' +
+    '<div class="crate-face" data-cover-key="' + escapeHtml(spotifyAlbumKey(r.artist, r.title)) + '">' + (url ? '<img src="' + escapeHtml(url) + '" alt="" draggable="false">'
+      : '<span class="crate-face-text">' + escapeHtml(r.artist) + '<b>' + escapeHtml(r.title) + '</b></span>') + '</div>' +
+    '<div class="crate-back"></div>';
+  return el;
+}
+// Places every record for the current (possibly fractional) position. d = how far behind the
+// front a record stands: 0 is the one you're looking at, 1..n stand behind it, and negative ones
+// have been flipped forward and lean toward you.
+function crateLayout(rebuildInfo){
+  if(!crate || !crate.stage.isConnected) return;
+  const box = crate.stage.firstElementChild;
+  const pos = crate.pos, n = crate.items.length;
+  const lo = Math.max(0, Math.floor(pos) - CRATE_FLIPPED), hi = Math.min(n - 1, Math.ceil(pos) + CRATE_BEHIND);
+  crate.els.forEach((el, i) => { if(i < lo || i > hi){ el.remove(); crate.els.delete(i); } });
+  for(let i = lo; i <= hi; i++){
+    let el = crate.els.get(i);
+    if(!el){ el = crateRecordEl(crate.items[i]); crate.els.set(i, el); box.appendChild(el); }
+    const d = i - pos;
+    let t, op, shade;
+    if(d >= 0){
+      // Standing: each one further back sits higher and a little smaller (the camera is above).
+      t = 'translateY(' + (-d * 15).toFixed(1) + 'px) translateZ(' + (-d * 34).toFixed(1) + 'px) rotateX(7deg)';
+      op = d > CRATE_BEHIND - 1 ? Math.max(0, CRATE_BEHIND - d) : 1;
+      shade = Math.min(0.75, d * 0.13);
+    }else{
+      // Flipped: tips forward from its bottom edge and sinks down behind the crate's front.
+      const f = Math.min(1, -d);
+      t = 'translateY(' + (f * 34).toFixed(1) + '%) translateZ(' + (f * 10).toFixed(1) + 'px) rotateX(' + (7 - f * 42).toFixed(1) + 'deg)';
+      op = Math.max(0, 1 - f * 1.15);
+      shade = f * 0.35;
+    }
+    el.style.transform = t;
+    el.style.setProperty("--op", op.toFixed(3));   // on the faces: opacity here would flatten the 3D
+    el.style.zIndex = String(1000 - Math.round(d * 10));
+    el.style.setProperty("--shade", shade.toFixed(3));
+    el.classList.toggle("front", Math.abs(d) < 0.2);   // the disc only shows on a record at rest
+  }
+  const cur = Math.round(pos);
+  if(rebuildInfo || cur !== crate.shown){
+    crate.shown = cur;
+    const r = crate.items[cur];
+    const info = document.getElementById("crateInfo");
+    if(info){
+      const score = statsComposite(r);
+      info.innerHTML = '<div class="crate-title">' + escapeHtml(r.title) + '</div>' +
+        '<div class="crate-artist">' + escapeHtml(r.artist) + (r.year ? ' · ' + escapeHtml(r.year) : '') +
+          (score !== null ? ' · score ' + score.toFixed(1) : '') + '</div>';
+    }
+    const count = document.getElementById("crateCount");
+    if(count) count.innerHTML = '<b>' + (cur + 1) + '</b> / ' + crate.items.length;
+    const L = crateLetter(r.artist);
+    crate.stage.parentNode.querySelectorAll(".crate-letters button").forEach(b => {
+      const on = b.dataset.letter === L;
+      b.classList.toggle("active", on);
+      if(on && b.parentNode.scrollWidth > b.parentNode.clientWidth)
+        b.parentNode.scrollLeft = b.offsetLeft - (b.parentNode.clientWidth - b.offsetWidth) / 2;
+    });
+  }
+}
+// Eases pos toward target; the flip itself is the motion, so no CSS transitions fight it.
+function crateAnimate(){
+  if(!crate || crate.anim) return;
+  const tick = () => {
+    if(!crate || !crate.stage.isConnected){ if(crate) crate.anim = 0; return; }
+    const diff = crate.target - crate.pos;
+    if(Math.abs(diff) < 0.002 || (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches)){
+      crate.pos = crate.target;
+      crate.anim = 0;
+      cratePosBy[crate.token] = crate.pos;
+      crateLayout();
+      return;
+    }
+    crate.pos += diff * 0.2;
+    crateLayout();
+    crate.anim = requestAnimationFrame(tick);
+  };
+  crate.anim = requestAnimationFrame(tick);
+}
+function crateGoTo(i){
+  if(!crate) return;
+  crate.target = Math.max(0, Math.min(crate.items.length - 1, i));
+  crateAnimate();
+}
+function crateStep(dir){ if(crate) crateGoTo(Math.round(crate.target) + dir); }
+function crateJump(i){ crateGoTo(i); }
+function wireCrate(stage){
+  stage.addEventListener("pointerdown", ev => {
+    if(!crate || (ev.pointerType === "mouse" && ev.button !== 0)) return;
+    crate.drag = {x: ev.clientX, y: ev.clientY, pos: crate.pos, moved: false, id: ev.pointerId, t: performance.now(), lastX: ev.clientX, v: 0};
+  });
+  stage.addEventListener("pointermove", ev => {
+    const dr = crate && crate.drag;
+    if(!dr || ev.pointerId !== dr.id) return;
+    const dx = ev.clientX - dr.x;
+    if(!dr.moved){
+      if(Math.abs(dx) < 6) return;
+      // Mostly vertical: that's the page scrolling, not a flip.
+      if(Math.abs(ev.clientY - dr.y) > Math.abs(dx)){ crate.drag = null; return; }
+      dr.moved = true;
+      try{ stage.setPointerCapture(ev.pointerId); }catch(e){}
+      if(crate.anim){ cancelAnimationFrame(crate.anim); crate.anim = 0; }
+    }
+    const now = performance.now();
+    dr.v = (ev.clientX - dr.lastX) / Math.max(1, now - dr.t);
+    dr.lastX = ev.clientX; dr.t = now;
+    const n = crate.items.length;
+    let p = dr.pos - dx / CRATE_SWIPE_PX;
+    if(p < 0) p = p / 3; else if(p > n - 1) p = n - 1 + (p - (n - 1)) / 3;   // a little give at the ends
+    crate.pos = crate.target = p;
+    crateLayout();
+  });
+  const end = ev => {
+    const dr = crate && crate.drag;
+    if(!dr || ev.pointerId !== dr.id) return;
+    crate.drag = null;
+    if(!dr.moved){
+      if(ev.type === "pointerup"){
+        // A tap: the front record opens its review.
+        const r = crate.items[Math.round(crate.pos)];
+        if(r) openReviewModal(r.artist, r.title);
+      }
+      return;
+    }
+    // A quick flick carries on a record or two past where the finger stopped.
+    crateGoTo(Math.round(crate.pos - dr.v * 4));
+  };
+  stage.addEventListener("pointerup", end);
+  stage.addEventListener("pointercancel", end);
+  stage.addEventListener("keydown", ev => {
+    if(ev.key === "ArrowRight" || ev.key === "ArrowDown"){ crateStep(1); ev.preventDefault(); }
+    else if(ev.key === "ArrowLeft" || ev.key === "ArrowUp"){ crateStep(-1); ev.preventDefault(); }
+    else if(ev.key === "Enter"){ const r = crate.items[Math.round(crate.pos)]; if(r) openReviewModal(r.artist, r.title); }
+  });
+  stage.addEventListener("wheel", ev => {
+    if(Math.abs(ev.deltaX) <= Math.abs(ev.deltaY) || !crate) return;
+    ev.preventDefault();
+    crate.wheel = (crate.wheel || 0) + ev.deltaX;
+    if(Math.abs(crate.wheel) > 40){ crateStep(Math.sign(crate.wheel)); crate.wheel = 0; }
+  }, {passive: false});
+}
 
 /* ---------- DASHBOARD ---------- */
 function renderDashboard(){
@@ -5471,23 +6088,34 @@ function toggleManual(i){
 
 /* ---------- EDIT / ADD / DELETE ALBUM ---------- */
 let editingIndex = null; // null = adding a new album; number = editing existing index i
-
-function openEditAlbum(i){
+// Set when the edit was opened from the Spotify check, which may be any list (not the open one):
+// {list, checkIdx}. Saving, cancelling or deleting then returns to the check.
+let albumEditCtx = null;
+function openEditAlbum(i){ openEditAlbumIn(activeList, i, null); }
+function openEditAlbumIn(list, i, ctx){
+  const prog = progressForList(list.id);
+  albumEditCtx = ctx ? Object.assign({list}, ctx) : null;
   editingIndex = i;
+  const artist = lookupArtistIn(list, prog, i), title = lookupAlbumIn(list, prog, i);
   document.getElementById("albumModalTitle").textContent = "Edit album";
-  document.getElementById("albumModalArtist").value = lookupArtist(i);
-  document.getElementById("albumModalTitleField").value = lookupAlbum(i);
+  document.getElementById("albumModalArtist").value = artist;
+  document.getElementById("albumModalTitleField").value = title;
   const yearField = document.getElementById("albumModalYear");
-  const e = entryFor(i);
-  yearField.value = e.ov_y || effectiveAlbums(activeList)[i].y || "";
-  const spotifyYear = spotifyYearFor(lookupArtist(i), lookupAlbum(i));
+  const e = entryForIn(prog, i), orig = effectiveAlbums(list)[i];
+  yearField.value = e.ov_y || orig.y || "";
+  const spotifyYear = spotifyYearFor(artist, title);
   yearField.placeholder = spotifyYear ? spotifyYear + " (from Spotify)" : "e.g. 1959";
-  document.getElementById("albumModalGenre").value = (lookupGenre(i) || "").toLowerCase();
+  document.getElementById("albumModalGenre").value = (lookupGenreIn(list, prog, i) || "").toLowerCase();
   document.getElementById("albumModalDeleteRow").classList.remove("hidden");
   openModal("albumModal");
 }
+function cancelAlbumModal(){
+  if(albumEditCtx){ albumEditCtx = null; returnToListCheck(); return; }
+  closeAllModals();
+}
 function openAddAlbum(){
   editingIndex = null;
+  albumEditCtx = null;
   document.getElementById("albumModalTitle").textContent = "Add album";
   document.getElementById("albumModalArtist").value = "";
   document.getElementById("albumModalTitleField").value = "";
@@ -5504,6 +6132,20 @@ function saveAlbumModal(){
   const g = document.getElementById("albumModalGenre").value.trim();
   if(!a || !t){ return; }
 
+  if(albumEditCtx){
+    const ctx = albumEditCtx, list = ctx.list, prog = progressForList(list.id);
+    const issue = listCheck && listCheck.issues[ctx.checkIdx];
+    applyAlbumEditIn(list, prog, editingIndex, a, t, y, g);
+    saveProgressFor(list.id, prog);
+    if(issue){
+      carrySpotifyHitToNewName(issue.artist, issue.title, a, t);
+      listCheck.fixed[ctx.checkIdx] = "edited";
+    }
+    albumEditCtx = null;
+    render();
+    returnToListCheck();
+    return;
+  }
   if(editingIndex === null){
     // Adding a brand-new album: append to this list's "added" store, give it a fresh progress entry.
     const added = loadAddedAlbums(activeList.id);
@@ -5519,9 +6161,10 @@ function saveAlbumModal(){
   render();
 }
 // Shared by the edit modal and the list checker's one-tap fixes (caller saves progress).
-function applyAlbumEdit(i, a, t, y, g){
-  const e = entryFor(i);
-  const orig = effectiveAlbums(activeList)[i];
+function applyAlbumEdit(i, a, t, y, g){ applyAlbumEditIn(activeList, progress, i, a, t, y, g); }
+function applyAlbumEditIn(list, prog, i, a, t, y, g){
+  const e = entryForIn(prog, i);
+  const orig = effectiveAlbums(list)[i];
   e.ov_a = (a === orig.a) ? null : a;
   e.ov_t = (t === orig.t) ? null : t;
   e.ov_y = (y === orig.y) ? null : y;
@@ -5542,6 +6185,16 @@ function applyAlbumEdit(i, a, t, y, g){
 }
 function deleteAlbumFromModal(){
   if(editingIndex === null) return;
+  if(albumEditCtx){
+    const ctx = albumEditCtx, prog = progressForList(ctx.list.id);
+    entryForIn(prog, editingIndex).hidden = true;
+    saveProgressFor(ctx.list.id, prog);
+    if(listCheck) listCheck.fixed[ctx.checkIdx] = "edited";
+    albumEditCtx = null;
+    render();
+    returnToListCheck();
+    return;
+  }
   entryFor(editingIndex).hidden = true;
   saveProgressFor(activeList.id, progress);
   closeAllModals();
@@ -5578,6 +6231,7 @@ function updateFilterCycleBtn(){
 
 /* ---------- MODALS ---------- */
 function closeAllModals(){
+  albumEditCtx = null;
   document.getElementById("backdrop").classList.remove("open");
   document.getElementById("settingsModal").classList.remove("open");
   document.getElementById("newListModal").classList.remove("open");
@@ -5696,6 +6350,7 @@ function openNewFolderPrompt(){
   document.getElementById("folderModalName").value = "";
   document.getElementById("folderDeleteRow").classList.add("hidden");
   document.getElementById("folderMoveRow").classList.add("hidden");
+  document.getElementById("folderCheckRow").classList.add("hidden");
   document.getElementById("backdrop").classList.add("open");
   document.getElementById("folderModal").classList.add("open");
 }
@@ -5707,6 +6362,7 @@ function openFolderMenu(id){
   document.getElementById("folderModalName").value = folder.name;
   document.getElementById("folderDeleteRow").classList.remove("hidden");
   document.getElementById("folderMoveRow").classList.remove("hidden");
+  document.getElementById("folderCheckRow").classList.remove("hidden");
   document.getElementById("backdrop").classList.add("open");
   document.getElementById("folderModal").classList.add("open");
 }
@@ -5917,7 +6573,7 @@ function gatherBackupData(){
   // status) — a sync rebuilds those.
   const data = {};
 
-  ["ll_custom_lists", "ll_list_meta", "ll_folders", "ll_album_reviews", "ll_trackcount_overrides", "ll_listen_tally"].forEach(key => {
+  ["ll_custom_lists", "ll_list_meta", "ll_folders", "ll_album_reviews", "ll_trackcount_overrides", "ll_listen_tally", "ll_collections"].forEach(key => {
     const val = localStorage.getItem(key);
     if(val !== null) data[key] = val;
   });
@@ -6317,6 +6973,15 @@ async function syncAll(opts){
   const spNote = spotifyLookupSummary(spState);
   if(spNote && !authError) note.textContent += " " + spNote;
   saveSpotifyAlbumCache();
+  // Albums Spotify couldn't find: one tap to see which, with the fixes the check offers.
+  if(spState.missed && !spState.stop && isSpotifyConnected()){
+    const btn = document.createElement("button");
+    btn.className = "check-btn sync-note-btn";
+    btn.textContent = "Check against Spotify";
+    btn.onclick = () => checkListAgainstSpotify(listId);
+    note.appendChild(document.createElement("br"));
+    note.appendChild(btn);
+  }
 }
 
 /* ---------- SPOTIFY (Authorization Code with PKCE — no client secret, no backend) ---------- */
@@ -6781,6 +7446,8 @@ function compactSpotifyAlbumEntry(e){
     // The cover's one to three colours, packed into one integer (packCoverColors) — at most
     // 8 digits, and it evicts with the cover it describes. Older builds' h and c are dropped.
     if(e.colors !== undefined && e.colors !== null) out.o = e.colors;
+    // Those colours' real values for the stars (coverActualColors), "packed:rrggbb,…".
+    if(e.colors !== undefined && e.colors !== null && typeof e.hues === "string") out.u = e.hues;
     // What the cover shows: one subject index, a single digit. Its Stats card is parked in
     // removed/cover-subjects.js; the reading is still kept so it comes back if that does.
     if(e.subject !== undefined && e.subject !== null) out.p = e.subject;
@@ -6792,6 +7459,7 @@ function compactSpotifyAlbumEntry(e){
   if(e.lastfmImage !== undefined){
     out.l = e.lastfmImage.indexOf(LASTFM_IMAGE_PREFIX) === 0 ? e.lastfmImage.slice(LASTFM_IMAGE_PREFIX.length) : e.lastfmImage;
     if(e.lastfmImage && e.colors !== undefined && e.colors !== null) out.o = e.colors;
+    if(e.lastfmImage && e.colors !== undefined && e.colors !== null && typeof e.hues === "string") out.u = e.hues;
     if(e.lastfmImage && e.subject !== undefined && e.subject !== null) out.p = e.subject;
   }
   return out;
@@ -6821,6 +7489,7 @@ function expandSpotifyAlbumEntry(v){
       year: /^\d{4}$/.test(y) && parseInt(y, 10) >= 1900 ? y : "",
       image: v.m ? (v.m.indexOf("://") === -1 ? SPOTIFY_IMAGE_PREFIX + v.m : v.m) : "",
       colors: v.o !== undefined ? v.o : null,
+      hues: typeof v.u === "string" ? v.u : undefined,
       subject: v.p !== undefined ? v.p : null
     });
   }
@@ -6834,6 +7503,7 @@ function expandSpotifyAlbumEntry(v){
   if(typeof v.l === "string"){
     entry.lastfmImage = v.l && v.l.indexOf("://") === -1 ? LASTFM_IMAGE_PREFIX + v.l : v.l;
     if(v.o !== undefined) entry.colors = v.o;
+    if(typeof v.u === "string") entry.hues = v.u;
     if(v.p !== undefined) entry.subject = v.p;
   }
   return entry;
@@ -6986,6 +7656,7 @@ async function getSpotifyAlbumInfo(artist, title, opts){
         if(!entry.found && prev && !prev.found && prev.lastfmImage){
           entry.lastfmImage = prev.lastfmImage;
           if(prev.colors !== undefined && prev.colors !== null) entry.colors = prev.colors;
+          if(typeof prev.hues === "string") entry.hues = prev.hues;
         }
         cache[key] = entry;
         scheduleSpotifyCacheSave();
@@ -7094,6 +7765,7 @@ function rememberLastfmCover(artist, title, url){
   if(!entry) entry = cache[key] = {checkedAt: 0, found: false};
   entry.lastfmImage = url || "";
   entry.colors = null;
+  entry.hues = undefined;
   entry.subject = null;
   scheduleSpotifyCacheSave();
 }
@@ -7216,6 +7888,10 @@ function paintCover(key, url){
     if(img) img.remove();
     el.insertAdjacentHTML("beforeend", coverImgHtml(url));
   });
+  // Records in the Collection crate.
+  document.querySelectorAll(".crate-face").forEach(el => {
+    if(el.dataset.coverKey === key) el.innerHTML = '<img src="' + escapeHtml(url) + '" alt="" draggable="false">';
+  });
 }
 
 /* ---------- LIST CHECKER (list data vs Spotify) ---------- */
@@ -7227,10 +7903,30 @@ const LIST_CHECK_GROUPS = [
   {kind: "notAlbum", label: "Probably not an album", sub: "Spotify lists these as singles or compilations"},
   {kind: "various", label: "Various Artists", sub: "Compilations rarely belong in an album list"}
 ];
-let listCheck = null;   // {listId, running, checked, total, issues: [{i, artist, title, kind, detail, spotify}], fixed: {}, stop}
+// scope: {kind: "list"|"folder", id, name}. issues: [{listId, i, artist, title, kind, detail, spotify}]
+// fixed[idx]: "spotify" (took Spotify's spelling) | "edited" (changed by hand from the popup).
+let listCheck = null;   // {scope, running, checked, total, issues, fixed: {}, stop}
 
-async function checkListAgainstSpotify(){
-  const id = listOptionsTargetId;
+// The live progress object when it's the open list (so nothing the album view holds gets
+// overwritten), otherwise a fresh read. Resolved each time: you can move around while a check runs.
+function progressForList(listId){
+  return activeList && activeList.id === listId ? progress : getProgressFor(listId);
+}
+function listById(listId){ return getAllLists().find(l => l.id === listId) || null; }
+
+function checkListAgainstSpotify(listId){
+  const list = listById(listId || listOptionsTargetId);
+  if(list) runSpotifyCheck({kind: "list", id: list.id, name: getListTitle(list)}, [list]);
+}
+function checkFolderAgainstSpotify(){
+  const folder = folders.find(f => f.id === folderModalTargetId);
+  if(!folder) return;
+  const lists = getAllLists().filter(l => getListFolder(l) === folder.id)
+    .sort((a, b) => getListOrder(a) - getListOrder(b));
+  runSpotifyCheck({kind: "folder", id: folder.id, name: folder.name}, lists);
+}
+
+async function runSpotifyCheck(scope, lists){
   closeAllModals();
   if(!isSpotifyConnected()){
     openSettings();
@@ -7241,34 +7937,40 @@ async function checkListAgainstSpotify(){
     openModal("listCheckModal");
     return;
   }
-  goList(id);
-  // Captured up front: lookups are async, and you might open another list while they run.
-  const list = activeList, prog = progress;
-  const indices = [];
-  effectiveAlbums(list).forEach((al, i) => { if(!entryForIn(prog, i).hidden) indices.push(i); });
-  listCheck = {listId: list.id, running: true, checked: 0, total: indices.length, issues: [], fixed: {}, stop: null};
+  // Every album of every list, deduplicated across lists for the lookups themselves.
+  const jobs = [];
+  lists.forEach(list => {
+    const prog = progressForList(list.id);
+    effectiveAlbums(list).forEach((al, i) => {
+      if(!entryForIn(prog, i).hidden) jobs.push({listId: list.id, i, artist: lookupArtistIn(list, prog, i), title: lookupAlbumIn(list, prog, i)});
+    });
+  });
+  const lookups = [], seen = new Set();
+  jobs.forEach(j => {
+    const k = spotifyAlbumKey(j.artist, j.title);
+    if(!seen.has(k)){ seen.add(k); lookups.push(j); }
+  });
+  listCheck = {scope, running: true, checked: 0, total: lookups.length, issues: [], fixed: {}, stop: null};
   openModal("listCheckModal");
   renderListCheck();
 
   const state = newSpotifyLookupState();
-  await mapLimit(indices, 4, async i => {
-    const artist = lookupArtistIn(list, prog, i);
+  await mapLimit(lookups, 4, async j => {
     // Various Artists gets flagged whatever Spotify says, so don't spend a request on it.
-    if(normName(artist) !== "variousartists") await spotifyAlbumInfoSafe(artist, lookupAlbumIn(list, prog, i), state);
+    if(normName(j.artist) !== "variousartists") await spotifyAlbumInfoSafe(j.artist, j.title, state);
     listCheck.checked++;
     if(listCheck.checked % 5 === 0) renderListCheck();
   });
   saveSpotifyAlbumCache();
 
-  indices.forEach(i => {
-    const artist = lookupArtistIn(list, prog, i), title = lookupAlbumIn(list, prog, i);
-    const issue = listIssueFor(artist, title);
-    if(issue) listCheck.issues.push(Object.assign({i, artist, title}, issue));
+  jobs.forEach(j => {
+    const issue = listIssueFor(j.artist, j.title);
+    if(issue) listCheck.issues.push(Object.assign({listId: j.listId, i: j.i, artist: j.artist, title: j.title}, issue));
   });
   listCheck.stop = state.stop;
   listCheck.running = false;
   renderListCheck();
-  if(section === "lists" && activeList && activeList.id === list.id) render();   // newly found covers
+  if(section === "lists") render();   // newly found covers
 }
 
 function listIssueFor(artist, title){
@@ -7298,6 +8000,8 @@ function renderListCheck(){
   if(!listCheck) return;
   const status = document.getElementById("listCheckStatus");
   const body = document.getElementById("listCheckBody");
+  const isFolder = listCheck.scope.kind === "folder";
+  document.getElementById("listCheckScope").textContent = (isFolder ? "Folder: " : "") + listCheck.scope.name;
   if(listCheck.running){
     status.textContent = "Checking " + listCheck.checked + " of " + listCheck.total + " albums…";
     body.innerHTML = "";
@@ -7310,6 +8014,8 @@ function renderListCheck(){
   if(listCheck.stop) bits.push("Spotify stopped: " + listCheck.stop);
   status.textContent = bits.join(" · ");
 
+  const listNames = {};
+  if(isFolder) getAllLists().forEach(l => { listNames[l.id] = getListTitle(l); });
   body.innerHTML = LIST_CHECK_GROUPS.map(group => {
     const items = [];
     listCheck.issues.forEach((issue, idx) => { if(issue.kind === group.kind) items.push({issue, idx}); });
@@ -7324,12 +8030,13 @@ function renderListCheck(){
       items.map(({issue, idx}) => {
         const fixed = listCheck.fixed[idx];
         return '<div class="check-issue">' +
+          (isFolder ? '<div class="check-issue-list">' + escapeHtml(listNames[issue.listId] || "") + '</div>' : '') +
           '<div class="check-issue-album">' + escapeHtml(issue.artist) + ' — ' + escapeHtml(issue.title) + '</div>' +
           (issue.detail ? '<div class="check-issue-detail">' + escapeHtml(issue.detail) + '</div>' : '') +
           (issue.spotify ? '<div class="check-issue-spotify">Spotify: ' + escapeHtml(issue.spotify.artist) + ' — ' + escapeHtml(issue.spotify.title) + '</div>' : '') +
           '<div class="check-issue-actions">' +
             (fixed
-              ? '<span class="check-fixed">✓ updated</span>'
+              ? '<span class="check-fixed">✓ ' + (fixed === "edited" ? "edited" : "updated") + '</span>'
               : (issue.spotify ? '<button class="check-btn" onclick="applyListCheckFix(' + idx + ')">Use Spotify\'s</button>' : '') +
                 '<button class="check-btn secondary" onclick="editFromListCheck(' + idx + ')">Edit</button>' +
                 '<button class="check-btn secondary" onclick="searchFromListCheck(' + idx + ')">Search Spotify</button>') +
@@ -7339,32 +8046,44 @@ function renderListCheck(){
   }).join("");
 }
 
-function ensureListCheckListOpen(){
-  if(!activeList || activeList.id !== listCheck.listId || section !== "lists" || mode !== "albums") goList(listCheck.listId);
+// Re-points the Spotify cache at an album's new spelling: the same entry when it was a real
+// match, otherwise a proper lookup so its cover and track count arrive.
+function carrySpotifyHitToNewName(oldArtist, oldTitle, a, t){
+  const cache = loadSpotifyAlbumCache();
+  const oldHit = cache[spotifyAlbumKey(oldArtist, oldTitle)];
+  const newKey = spotifyAlbumKey(a, t);
+  if(cache[newKey] && cache[newKey].found) return;
+  if(oldHit && oldHit.found && normName(spotifyBaseTitle(oldHit.title)) === normName(t)){
+    cache[newKey] = oldHit;
+    scheduleSpotifyCacheSave();
+    return;
+  }
+  if(!isSpotifyConnected()) return;
+  getSpotifyAlbumInfo(a, t, {force: true})
+    .then(() => { saveSpotifyAlbumCache(); if(section === "lists") render(); })
+    .catch(() => {});
 }
 function applyListCheckFix(idx, skipRender){
   const issue = listCheck && listCheck.issues[idx];
   if(!issue || !issue.spotify || listCheck.fixed[idx]) return;
-  ensureListCheckListOpen();
-  const e = entryFor(issue.i);
-  const orig = effectiveAlbums(activeList)[issue.i];
+  const list = listById(issue.listId);
+  if(!list) return;
+  const prog = progressForList(list.id);
+  const e = entryForIn(prog, issue.i);
+  const orig = effectiveAlbums(list)[issue.i];
   const a = issue.spotify.artist, t = issue.spotify.title;
   // Year and genre stay exactly as they were; only artist/title take Spotify's spelling.
-  applyAlbumEdit(issue.i, a, t, e.ov_y || orig.y || "", e.ov_g || orig.g || "");
-  saveProgressFor(activeList.id, progress);
-  listCheck.fixed[idx] = true;
-
+  applyAlbumEditIn(list, prog, issue.i, a, t, e.ov_y || orig.y || "", e.ov_g || orig.g || "");
+  saveProgressFor(list.id, prog);
+  listCheck.fixed[idx] = "spotify";
   const cache = loadSpotifyAlbumCache();
   const oldHit = cache[spotifyAlbumKey(issue.artist, issue.title)];
-  const newKey = spotifyAlbumKey(a, t);
   if(oldHit && oldHit.found){
+    const newKey = spotifyAlbumKey(a, t);
     if(!cache[newKey]) cache[newKey] = oldHit;   // same Spotify album, new spelling
     scheduleSpotifyCacheSave();
   }else{
-    // Was only a suggestion: look the corrected name up properly so its cover and track count arrive.
-    getSpotifyAlbumInfo(a, t, {force: true})
-      .then(() => { saveSpotifyAlbumCache(); if(section === "lists") render(); })
-      .catch(() => {});
+    carrySpotifyHitToNewName(issue.artist, issue.title, a, t);
   }
   if(!skipRender){
     render();
@@ -7379,16 +8098,24 @@ function applyAllListCheckFixes(){
   render();
   renderListCheck();
 }
+// Edit opens over the check: saving, cancelling or deleting comes straight back to it.
 function editFromListCheck(idx){
   const issue = listCheck && listCheck.issues[idx];
   if(!issue) return;
-  closeAllModals();
-  ensureListCheckListOpen();
-  openEditAlbum(issue.i);
+  const list = listById(issue.listId);
+  if(!list) return;
+  document.getElementById("listCheckModal").classList.remove("open");
+  openEditAlbumIn(list, issue.i, {checkIdx: idx});
 }
 function searchFromListCheck(idx){
   const issue = listCheck && listCheck.issues[idx];
   if(issue) openSpotifySearch(issue.artist, issue.title);
+}
+// Called by the album modal when it was opened from the check.
+function returnToListCheck(){
+  closeAllModals();
+  openModal("listCheckModal");
+  renderListCheck();
 }
 
 /* ---------- DISCOVER (new releases via ListenBrainz, ranked with Last.fm) ---------- */
