@@ -291,56 +291,42 @@
     background:var(--card); color:var(--ink-dim); border:1px solid var(--line);
     font-family:var(--font-body); font-size:11px; letter-spacing:0.06em; text-transform:uppercase;
   }
-  /* Collection: a crate of records seen from the front and a little above. Records further back
-     stand higher and smaller; flipped ones tip toward you and lean on the crate's front. */
+  /* Collection: one big cover at a time. Scrolling (wheel or an up/down swipe) over the cover
+     steps through the albums; the page itself only scrolls once you're past the first or last. */
   .crate-seg{flex-wrap:wrap; max-width:75%;}
-  .crate-card{overflow:hidden;}
   .crate-stage{
-    position:relative; margin:14px auto 0; width:min(78%, 300px); aspect-ratio:1 / 1.32;
-    perspective:900px; perspective-origin:50% -30%; touch-action:pan-y; user-select:none; -webkit-user-select:none;
-    outline:none; cursor:grab;
-    /* Cut off at the crate's bottom edge only, so a flipped record drops down into the crate. */
-    clip-path:inset(-60% -12% 0 -12%);
+    position:relative; margin:16px auto 0; width:min(100%, 360px); aspect-ratio:1;
+    touch-action:none; user-select:none; -webkit-user-select:none; outline:none; cursor:pointer;
   }
-  .crate-stage:active{cursor:grabbing;}
-  .crate-box{position:absolute; left:0; right:0; bottom:0; aspect-ratio:1; transform-style:preserve-3d;}
-  /* The crate's front lip, drawn over the bottom of the records. */
-  .crate-stage::after{
-    content:""; position:absolute; left:-7%; right:-7%; bottom:0; height:13%; z-index:2000; border-radius:4px 4px 0 0;
-    background:linear-gradient(to bottom, color-mix(in srgb, var(--card-hi) 92%, #fff 8%), var(--card));
-    border:1px solid var(--line); box-shadow:0 -6px 14px rgba(0,0,0,0.45); pointer-events:none;
+  .crate-stage:focus-visible{outline:2px solid var(--gold); outline-offset:4px; border-radius:4px;}
+  .crate-face{
+    position:absolute; inset:0; display:block; border-radius:4px; overflow:hidden; background:var(--card-hi);
+    box-shadow:0 6px 22px rgba(0,0,0,0.5);
+    transition:transform .3s cubic-bezier(.2,.7,.2,1), opacity .3s ease;
   }
-  .crate-rec{
-    position:absolute; inset:0; transform-origin:50% 100%; transform-style:preserve-3d; will-change:transform;
-  }
-  .crate-face, .crate-back{
-    position:absolute; inset:0; border-radius:3px; overflow:hidden; backface-visibility:hidden; -webkit-backface-visibility:hidden;
-    box-shadow:0 2px 10px rgba(0,0,0,0.55); opacity:var(--op, 1);
-  }
-  .crate-face{background:var(--card-hi);}
-  .crate-face::after{content:""; position:absolute; inset:0; background:#000; opacity:var(--shade, 0); pointer-events:none;}
+  .crate-face.is-dragging{transition:none;}
+  .crate-face.from-below{transform:translateY(18%) scale(0.96); opacity:0;}
+  .crate-face.from-above{transform:translateY(-18%) scale(0.96); opacity:0;}
   .crate-face img{width:100%; height:100%; object-fit:cover; display:block; pointer-events:none;}
   .crate-face-text{
     position:absolute; inset:0; display:flex; flex-direction:column; justify-content:center; padding:14%;
     font-family:var(--font-body); font-size:12px; color:var(--ink-dim); text-align:center; gap:6px;
   }
   .crate-face-text b{font-family:var(--font-display); color:var(--ink); font-size:15px; font-weight:600;}
-  .crate-back{transform:rotateX(180deg); background:linear-gradient(160deg, #2a2620, #14110d);}
-  /* The record itself, peeking out of the top of the sleeve you're looking at. */
-  .crate-disc{
-    position:absolute; left:9%; right:9%; aspect-ratio:1; top:-13%; border-radius:50%; transform:translateZ(-1px);
-    background:radial-gradient(circle, var(--gold) 0 15%, #111 16% 18%, #1c1c1c 19% 40%, #111 41% 43%, #1b1b1b 44% 70%, #0d0d0d 71%);
-    opacity:0; transition:opacity .25s ease, top .3s ease;
+  .crate-info{text-align:center; margin-top:16px; min-height:44px;}
+  .crate-head{font-family:var(--font-display); font-size:16px; font-weight:600; color:var(--ink);}
+  .crate-head span{color:var(--ink-dim); font-weight:400;}
+  .crate-meta{
+    display:flex; flex-wrap:wrap; justify-content:center; align-items:center; gap:4px 8px;
+    margin-top:6px; font-size:12px; color:var(--ink-dim);
   }
-  .crate-rec.front .crate-disc{opacity:var(--op, 1); top:-17%;}
-  .crate-info{text-align:center; margin-top:22px; min-height:40px;}
-  .crate-title{font-family:var(--font-display); font-size:16px; font-weight:600; color:var(--ink);}
-  .crate-artist{font-size:12px; color:var(--ink-dim); margin-top:3px;}
+  .crate-meta .rating-icon{width:16px; height:16px;}
   .crate-controls{display:flex; align-items:center; gap:6px; margin-top:12px;}
   .crate-arrow{
     flex:none; width:34px; height:34px; border-radius:50%; background:var(--card-hi); border:1px solid var(--line);
     color:var(--ink); font-size:20px; line-height:1; cursor:pointer;
   }
+  .crate-arrow span{display:inline-block; transform:rotate(90deg);}
   .crate-letters{flex:1; display:flex; gap:2px; overflow-x:auto; scrollbar-width:none; justify-content:safe center;}
   .crate-letters::-webkit-scrollbar{display:none;}
   .crate-letters button{
@@ -568,6 +554,12 @@
   .recent-title-row{display:flex; align-items:center; justify-content:space-between; gap:12px;}
   .recent-title-row h1{margin:0;}
   .recent-title-row .filters-toggle-btn{margin-top:0; flex:none;}
+  .filters-clear-btn{
+    align-self:flex-start; background:none; border:none; padding:4px 0; cursor:pointer;
+    color:var(--ink-dim); font-family:var(--font-body); font-size:11px;
+    text-decoration:underline; text-underline-offset:3px;
+  }
+  .filters-clear-btn:hover{color:var(--ink);}
   .reviews-filter-row label{display:block; font-size:11px; color:var(--ink-dim); text-transform:uppercase; letter-spacing:0.04em; margin-bottom:6px;}
   .range-filter{margin-top:4px;}
   .range-filter-top{display:flex; align-items:baseline; justify-content:space-between; gap:8px; margin-bottom:7px;}
@@ -858,6 +850,7 @@
       <button class="filters-toggle-btn" id="filtersToggleBtn" onclick="toggleReviewsFilters()">Filters</button>
     </div>
     <div class="reviews-filters hidden" id="reviewsFiltersPanel">
+      <button type="button" class="filters-clear-btn hidden" id="reviewsClearFilters" onclick="clearReviewsFilters()">Clear filters</button>
       <div class="reviews-filter-row" id="reviewsSortRow" data-star-floor>
         <label>Sort by</label>
         <select id="reviewsSortSelect" onchange="setReviewsSort(this.value)">
@@ -1719,6 +1712,7 @@ let reviewsSearch = "";
 let reviewsFiltersOpen = false;
 function setReviewsSort(value){
   reviewsSort = value;
+  updateFiltersToggleLabel();
   renderReviewsResultsArea();
 }
 function setReviewsSearch(value){
@@ -1762,6 +1756,27 @@ function updateFiltersToggleLabel(){
   const btn = document.getElementById("filtersToggleBtn");
   if(!btn) return;
   btn.textContent = "Filters" + (activeCount > 0 ? " (" + activeCount + ")" : "");
+  const clear = document.getElementById("reviewsClearFilters");
+  if(clear) clear.classList.toggle("hidden", !activeCount && reviewsSort === "recent");
+}
+// Resets the whole panel to its defaults: every filter back to All, sort back to Recently listened.
+// The search box (outside the panel) is left alone.
+function clearReviewsFilters(){
+  reviewsSort = "recent";
+  document.getElementById("reviewsSortSelect").value = "recent";
+  reviewsFilter = {vibe: "", decade: "", colors: [], genre: "", artist: ""};
+  ["rotation", "distinctiveness", "pull"].forEach(k => {
+    reviewsRange[k] = null;
+    reviewsRangeAnchor[k] = null;
+    renderRangeFilter(k);
+  });
+  document.getElementById("reviewsFilterDecade").value = "";
+  renderReviewsVibeFilter();
+  renderReviewsColorFilter();
+  renderReviewsGenreFilter();
+  renderReviewsArtistFilter();
+  updateFiltersToggleLabel();
+  renderReviewsResultsArea();
 }
 function populateDecadeFilter(){
   const reviews = loadReviews();
@@ -5646,18 +5661,15 @@ window.addEventListener("resize", () => {
 });
 
 /* ---------- STATS: COLLECTION ----------
-   A crate of records you can flip through. A collection is any Logged genre filter token —
+   One big album cover at a time; scrolling over it (wheel or swipe) steps through. A collection is any Logged genre filter token —
    "t:vinyl" (your own tag, the default), or a genre/sub-genre — so it's the same albums the
    Logged genre filter would show for it. Filed A–Z by artist like a record bin ("The" ignored),
-   then by year. Swipe sideways (or use the arrows) to flip; tap the front record to open it. */
+   then by year. Tap the cover to open its review. */
 const COLLECTIONS_KEY = "ll_collections";
-const CRATE_BEHIND = 7;    // records drawn behind the front one
-const CRATE_FLIPPED = 1;   // the record being flipped away, while it goes
-const CRATE_SWIPE_PX = 70; // drag distance per record
 let statsCollectionSel = null;
 let statsCollectionAdding = false;
-const cratePosBy = {};      // collection token -> record index, kept while the page is open
-let crate = null;           // {token, items, pos, els: Map, stage, drag}
+const cratePosBy = {};      // collection token -> album index, kept while the page is open
+let crate = null;           // {token, items, pos, stage, acc, lastWheel, lockUntil, drag}
 
 function loadCollections(){
   try{
@@ -5685,7 +5697,6 @@ function collectionItems(token){
     String(a.title).localeCompare(String(b.title)));
 }
 function setStatsCollection(token){
-  if(crate) cratePosBy[crate.token] = crate.pos;
   statsCollectionSel = token;
   statsCollectionAdding = false;
   fillStatsCollection();
@@ -5697,7 +5708,6 @@ function addCollection(token){
   setStatsCollection(token);
 }
 function removeCollection(token){
-  if(!confirm("Remove the \"" + reviewGenreFilterLabel(token) + "\" collection? Your tags stay as they are.")) return;
   saveCollections(loadCollections().filter(t => t !== token));
   statsCollectionSel = null;
   fillStatsCollection();
@@ -5718,200 +5728,189 @@ function fillStatsCollection(){
       '</div>' +
       '<span class="stats-readout" id="crateCount"></span>' +
     '</div>';
+  crate = null;
   if(statsCollectionAdding || !token){
     const have = new Set(list);
     const opts = reviewGenreOptions().filter(o => !have.has(o.token));
     html += '<div class="genre-note">Start a collection from one of your tags or genres. Any album you tag with it ' +
-      'in its review lands in the crate.</div>' +
+      'in its review shows up here.</div>' +
       '<div class="genre-suggest crate-add">' + (opts.length
         ? opts.slice(0, 30).map(o => '<button type="button" class="genre-suggest-opt" onclick="addCollection(' + escapeHtml(JSON.stringify(o.token)) + ')">' +
             escapeHtml(o.label) + (o.token.indexOf("t:") === 0 ? ' <i>tag</i>' : '') + '<span>' + o.count + '</span></button>').join("")
         : '<div class="genre-suggest-none">No other tags or genres logged yet</div>') + '</div>';
     host.innerHTML = html + '</div>';
-    crate = null;
     return;
   }
   const items = collectionItems(token);
   if(!items.length){
     const tagHint = token.indexOf("t:") === 0
-      ? 'Add the tag “' + escapeHtml(token.slice(2)) + '” to an album’s genres in its review and it’ll be filed here.'
+      ? 'Add the tag “' + escapeHtml(token.slice(2)) + '” to an album’s genres in its review and it’ll show up here.'
       : 'No logged albums in this genre yet.';
-    html += '<div class="stats-empty crate-empty">This crate is empty.<br>' + tagHint + '</div>';
+    html += '<div class="stats-empty crate-empty">This collection is empty.<br>' + tagHint + '</div>';
     if(list.length) html += '<button class="stats-clear" onclick="removeCollection(' + escapeHtml(JSON.stringify(token)) + ')">Remove collection</button>';
     host.innerHTML = html + '</div>';
-    crate = null;
     return;
   }
-  // Letter dividers for the letters this crate has: tap one to jump there.
+  // The starting letters this collection has: tap one to jump there.
   const letters = [];
   items.forEach((r, i) => { const L = crateLetter(r.artist); if(!letters.length || letters[letters.length - 1].L !== L) letters.push({L, i}); });
-  html += '<div class="crate-stage" id="crateStage" tabindex="0" aria-label="Record crate: swipe or use arrow keys to flip">' +
-      '<div class="crate-box"></div>' +
-    '</div>' +
+  html += '<div class="crate-stage" id="crateStage" tabindex="0" aria-label="Collection: scroll or use the arrow keys to go through the albums"></div>' +
     '<div class="crate-info" id="crateInfo"></div>' +
     '<div class="crate-controls">' +
-      '<button class="crate-arrow" onclick="crateStep(-1)" aria-label="Previous record">‹</button>' +
+      '<button class="crate-arrow" onclick="crateStep(-1)" aria-label="Previous album"><span>‹</span></button>' +
       '<div class="crate-letters">' + letters.map(x =>
-        '<button data-letter="' + x.L + '" onclick="crateJump(' + x.i + ')">' + x.L + '</button>').join("") + '</div>' +
-      '<button class="crate-arrow" onclick="crateStep(1)" aria-label="Next record">›</button>' +
+        '<button data-letter="' + x.L + '" onclick="crateGoTo(' + x.i + ')">' + x.L + '</button>').join("") + '</div>' +
+      '<button class="crate-arrow" onclick="crateStep(1)" aria-label="Next album"><span>›</span></button>' +
     '</div>' +
     '<button class="stats-clear" onclick="openLoggedWith({genre: ' + escapeHtml(JSON.stringify(token)) + '})">See all in Logged</button>' +
     '<button class="stats-clear crate-remove" onclick="removeCollection(' + escapeHtml(JSON.stringify(token)) + ')">Remove collection</button>';
   host.innerHTML = html + '</div>';
 
   const stage = document.getElementById("crateStage");
-  const start = Math.min(cratePosBy[token] || 0, items.length - 1);
-  crate = {token, items, pos: start, target: start, els: new Map(), stage, drag: null, anim: 0};
+  crate = {token, items, pos: Math.min(cratePosBy[token] || 0, items.length - 1), stage, acc: 0, lastWheel: 0, lockUntil: 0, drag: null};
   wireCrate(stage);
-  crateLayout(true);
+  crateShow(0);
   const bare = items.filter(r => !cachedCoverUrl(r.artist, r.title)).map(r => ({artist: r.artist, title: r.title}));
   if(bare.length) hydrateMissingCovers(bare);
 }
-
-function crateRecordEl(r){
+// The cache keeps thumbnail-sized covers (Spotify 300px, Last.fm 174px). The Collection tab
+// shows them up to 360 CSS px wide, so ask each CDN for the same image at its large size: Spotify's 640px variant
+// of the same id, Last.fm's 770px. If the big one won't load, drop back to the cached thumbnail.
+function largeCoverUrl(url){
+  if(!url) return "";
+  if(url.indexOf(SPOTIFY_IMAGE_PREFIX) === 0) return url.replace(/^(https:\/\/i\.scdn\.co\/image\/ab67616d0000)(1e02|4851)/, "$1b273");
+  if(url.indexOf(LASTFM_IMAGE_PREFIX) === 0) return url.replace("/i/u/174s/", "/i/u/770x0/");
+  return url;
+}
+function crateImgHtml(url){
+  const big = largeCoverUrl(url);
+  return '<img src="' + escapeHtml(big) + '" alt="" draggable="false"' + (big !== url
+    ? ' data-small="' + escapeHtml(url) + '" onerror="if(this.dataset.small){this.src=this.dataset.small;this.removeAttribute(\'data-small\');}"'
+    : '') + '>';
+}
+function crateFaceEl(r){
   const el = document.createElement("div");
-  el.className = "crate-rec";
+  el.className = "crate-face";
+  el.dataset.coverKey = spotifyAlbumKey(r.artist, r.title);
   const url = cachedCoverUrl(r.artist, r.title);
-  el.innerHTML = '<div class="crate-disc"></div>' +
-    '<div class="crate-face" data-cover-key="' + escapeHtml(spotifyAlbumKey(r.artist, r.title)) + '">' + (url ? '<img src="' + escapeHtml(url) + '" alt="" draggable="false">'
-      : '<span class="crate-face-text">' + escapeHtml(r.artist) + '<b>' + escapeHtml(r.title) + '</b></span>') + '</div>' +
-    '<div class="crate-back"></div>';
+  el.innerHTML = url ? crateImgHtml(url)
+    : '<span class="crate-face-text">' + escapeHtml(r.artist) + '<b>' + escapeHtml(r.title) + '</b></span>';
   return el;
 }
-// Places every record for the current (possibly fractional) position. d = how far behind the
-// front a record stands: 0 is the one you're looking at, 1..n stand behind it, and negative ones
-// have been flipped forward and lean toward you.
-function crateLayout(rebuildInfo){
+// Shows the album at crate.pos. dir 1 = it slides up from below (going forward), -1 = down from
+// above, 0 = no motion.
+function crateShow(dir){
   if(!crate || !crate.stage.isConnected) return;
-  const box = crate.stage.firstElementChild;
-  const pos = crate.pos, n = crate.items.length;
-  const lo = Math.max(0, Math.floor(pos) - CRATE_FLIPPED), hi = Math.min(n - 1, Math.ceil(pos) + CRATE_BEHIND);
-  crate.els.forEach((el, i) => { if(i < lo || i > hi){ el.remove(); crate.els.delete(i); } });
-  for(let i = lo; i <= hi; i++){
-    let el = crate.els.get(i);
-    if(!el){ el = crateRecordEl(crate.items[i]); crate.els.set(i, el); box.appendChild(el); }
-    const d = i - pos;
-    let t, op, shade;
-    if(d >= 0){
-      // Standing: each one further back sits higher and a little smaller (the camera is above).
-      t = 'translateY(' + (-d * 15).toFixed(1) + 'px) translateZ(' + (-d * 34).toFixed(1) + 'px) rotateX(7deg)';
-      op = d > CRATE_BEHIND - 1 ? Math.max(0, CRATE_BEHIND - d) : 1;
-      shade = Math.min(0.75, d * 0.13);
-    }else{
-      // Flipped: tips forward from its bottom edge and sinks down behind the crate's front.
-      const f = Math.min(1, -d);
-      t = 'translateY(' + (f * 34).toFixed(1) + '%) translateZ(' + (f * 10).toFixed(1) + 'px) rotateX(' + (7 - f * 42).toFixed(1) + 'deg)';
-      op = Math.max(0, 1 - f * 1.15);
-      shade = f * 0.35;
-    }
-    el.style.transform = t;
-    el.style.setProperty("--op", op.toFixed(3));   // on the faces: opacity here would flatten the 3D
-    el.style.zIndex = String(1000 - Math.round(d * 10));
-    el.style.setProperty("--shade", shade.toFixed(3));
-    el.classList.toggle("front", Math.abs(d) < 0.2);   // the disc only shows on a record at rest
+  const r = crate.items[crate.pos];
+  const stage = crate.stage;
+  const reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const old = stage.querySelector(".crate-face:not(.leaving)");
+  const el = crateFaceEl(r);
+  if(dir && old && !reduce){
+    el.classList.add(dir > 0 ? "from-below" : "from-above");
+    stage.appendChild(el);
+    el.getBoundingClientRect();   // commit the start position so the change animates
+    el.classList.remove("from-below", "from-above");
+    old.classList.remove("is-dragging");
+    old.classList.add("leaving", dir > 0 ? "from-above" : "from-below");
+    setTimeout(() => old.remove(), 320);
+  }else{
+    stage.querySelectorAll(".crate-face").forEach(f => f.remove());
+    stage.appendChild(el);
   }
-  const cur = Math.round(pos);
-  if(rebuildInfo || cur !== crate.shown){
-    crate.shown = cur;
-    const r = crate.items[cur];
-    const info = document.getElementById("crateInfo");
-    if(info){
-      const score = statsComposite(r);
-      info.innerHTML = '<div class="crate-title">' + escapeHtml(r.title) + '</div>' +
-        '<div class="crate-artist">' + escapeHtml(r.artist) + (r.year ? ' · ' + escapeHtml(r.year) : '') +
-          (score !== null ? ' · score ' + score.toFixed(1) : '') + '</div>';
-    }
-    const count = document.getElementById("crateCount");
-    if(count) count.innerHTML = '<b>' + (cur + 1) + '</b> / ' + crate.items.length;
-    const L = crateLetter(r.artist);
-    crate.stage.parentNode.querySelectorAll(".crate-letters button").forEach(b => {
-      const on = b.dataset.letter === L;
-      b.classList.toggle("active", on);
-      if(on && b.parentNode.scrollWidth > b.parentNode.clientWidth)
-        b.parentNode.scrollLeft = b.offsetLeft - (b.parentNode.clientWidth - b.offsetWidth) / 2;
-    });
+  cratePosBy[crate.token] = crate.pos;
+
+  const info = document.getElementById("crateInfo");
+  if(info){
+    const meta = [];
+    if(r.genres && r.genres.length) meta.push('<span>' + escapeHtml(r.genres.join(" / ").toLowerCase()) + '</span>');
+    if(r.year) meta.push('<span>' + escapeHtml(r.year) + '</span>');
+    meta.push('<span class="rating-icons">' + ratingIconHtml("rotation", r.rotation) +
+      ratingIconHtml("distinctiveness", r.distinctiveness) + ratingIconHtml("pull", r.pull) + '</span>');
+    info.innerHTML = '<div class="crate-head">' + escapeHtml(r.artist) + ' <span>–</span> ' + escapeHtml(r.title) + '</div>' +
+      '<div class="crate-meta">' + meta.join('<span aria-hidden="true">·</span>') + '</div>';
   }
-}
-// Eases pos toward target; the flip itself is the motion, so no CSS transitions fight it.
-function crateAnimate(){
-  if(!crate || crate.anim) return;
-  const tick = () => {
-    if(!crate || !crate.stage.isConnected){ if(crate) crate.anim = 0; return; }
-    const diff = crate.target - crate.pos;
-    if(Math.abs(diff) < 0.002 || (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches)){
-      crate.pos = crate.target;
-      crate.anim = 0;
-      cratePosBy[crate.token] = crate.pos;
-      crateLayout();
-      return;
-    }
-    crate.pos += diff * 0.2;
-    crateLayout();
-    crate.anim = requestAnimationFrame(tick);
-  };
-  crate.anim = requestAnimationFrame(tick);
+  const count = document.getElementById("crateCount");
+  if(count) count.innerHTML = '<b>' + (crate.pos + 1) + '</b> / ' + crate.items.length;
+  const L = crateLetter(r.artist);
+  stage.parentNode.querySelectorAll(".crate-letters button").forEach(b => {
+    const on = b.dataset.letter === L;
+    b.classList.toggle("active", on);
+    if(on && b.parentNode.scrollWidth > b.parentNode.clientWidth)
+      b.parentNode.scrollLeft = b.offsetLeft - (b.parentNode.clientWidth - b.offsetWidth) / 2;
+  });
 }
 function crateGoTo(i){
   if(!crate) return;
-  crate.target = Math.max(0, Math.min(crate.items.length - 1, i));
-  crateAnimate();
+  i = Math.max(0, Math.min(crate.items.length - 1, i));
+  if(i === crate.pos) return;
+  const dir = i > crate.pos ? 1 : -1;
+  crate.pos = i;
+  crateShow(dir);
 }
-function crateStep(dir){ if(crate) crateGoTo(Math.round(crate.target) + dir); }
-function crateJump(i){ crateGoTo(i); }
+function crateStep(dir){ if(crate) crateGoTo(crate.pos + dir); }
 function wireCrate(stage){
+  // Wheel / trackpad: one album per scroll "notch". A trackpad fires a long run of small events,
+  // so after a step the rest of that burst is swallowed for a moment. Past the first or last album
+  // the wheel is left alone, so the page scrolls on as usual.
+  stage.addEventListener("wheel", ev => {
+    if(!crate || Math.abs(ev.deltaY) < Math.abs(ev.deltaX)) return;
+    const dir = Math.sign(ev.deltaY);
+    if(!dir) return;
+    const now = performance.now();
+    const atEnd = (dir > 0 && crate.pos === crate.items.length - 1) || (dir < 0 && crate.pos === 0);
+    if(atEnd && now >= crate.lockUntil) return;
+    ev.preventDefault();
+    if(now - crate.lastWheel > 200) crate.acc = 0;
+    crate.lastWheel = now;
+    if(now < crate.lockUntil) return;
+    crate.acc += ev.deltaY * (ev.deltaMode === 1 ? 16 : ev.deltaMode === 2 ? 400 : 1);
+    if(Math.abs(crate.acc) >= 50){
+      crate.acc = 0;
+      crate.lockUntil = now + 350;
+      crateStep(dir);
+    }
+  }, {passive: false});
+  // Touch / mouse drag: swipe up for the next album, down for the previous; a tap opens it.
   stage.addEventListener("pointerdown", ev => {
     if(!crate || (ev.pointerType === "mouse" && ev.button !== 0)) return;
-    crate.drag = {x: ev.clientX, y: ev.clientY, pos: crate.pos, moved: false, id: ev.pointerId, t: performance.now(), lastX: ev.clientX, v: 0};
+    crate.drag = {y: ev.clientY, x: ev.clientX, id: ev.pointerId, moved: false};
+    try{ stage.setPointerCapture(ev.pointerId); }catch(e){}
   });
   stage.addEventListener("pointermove", ev => {
     const dr = crate && crate.drag;
     if(!dr || ev.pointerId !== dr.id) return;
-    const dx = ev.clientX - dr.x;
-    if(!dr.moved){
-      if(Math.abs(dx) < 6) return;
-      // Mostly vertical: that's the page scrolling, not a flip.
-      if(Math.abs(ev.clientY - dr.y) > Math.abs(dx)){ crate.drag = null; return; }
-      dr.moved = true;
-      try{ stage.setPointerCapture(ev.pointerId); }catch(e){}
-      if(crate.anim){ cancelAnimationFrame(crate.anim); crate.anim = 0; }
+    const dy = ev.clientY - dr.y;
+    if(!dr.moved && Math.abs(dy) < 6 && Math.abs(ev.clientX - dr.x) < 6) return;
+    dr.moved = true;
+    const face = stage.querySelector(".crate-face:not(.leaving)");
+    if(face){
+      face.classList.add("is-dragging");
+      face.style.transform = 'translateY(' + (dy * 0.35).toFixed(1) + 'px)';
     }
-    const now = performance.now();
-    dr.v = (ev.clientX - dr.lastX) / Math.max(1, now - dr.t);
-    dr.lastX = ev.clientX; dr.t = now;
-    const n = crate.items.length;
-    let p = dr.pos - dx / CRATE_SWIPE_PX;
-    if(p < 0) p = p / 3; else if(p > n - 1) p = n - 1 + (p - (n - 1)) / 3;   // a little give at the ends
-    crate.pos = crate.target = p;
-    crateLayout();
   });
   const end = ev => {
     const dr = crate && crate.drag;
     if(!dr || ev.pointerId !== dr.id) return;
     crate.drag = null;
+    const face = stage.querySelector(".crate-face:not(.leaving)");
+    if(face){ face.classList.remove("is-dragging"); face.style.transform = ""; }
+    if(ev.type !== "pointerup") return;
+    const dy = ev.clientY - dr.y;
     if(!dr.moved){
-      if(ev.type === "pointerup"){
-        // A tap: the front record opens its review.
-        const r = crate.items[Math.round(crate.pos)];
-        if(r) openReviewModal(r.artist, r.title);
-      }
-      return;
+      const r = crate.items[crate.pos];
+      if(r) openReviewModal(r.artist, r.title);
+    }else if(Math.abs(dy) > 40){
+      crateStep(dy < 0 ? 1 : -1);
     }
-    // A quick flick carries on a record or two past where the finger stopped.
-    crateGoTo(Math.round(crate.pos - dr.v * 4));
   };
   stage.addEventListener("pointerup", end);
   stage.addEventListener("pointercancel", end);
   stage.addEventListener("keydown", ev => {
-    if(ev.key === "ArrowRight" || ev.key === "ArrowDown"){ crateStep(1); ev.preventDefault(); }
-    else if(ev.key === "ArrowLeft" || ev.key === "ArrowUp"){ crateStep(-1); ev.preventDefault(); }
-    else if(ev.key === "Enter"){ const r = crate.items[Math.round(crate.pos)]; if(r) openReviewModal(r.artist, r.title); }
+    if(ev.key === "ArrowDown" || ev.key === "ArrowRight"){ crateStep(1); ev.preventDefault(); }
+    else if(ev.key === "ArrowUp" || ev.key === "ArrowLeft"){ crateStep(-1); ev.preventDefault(); }
+    else if(ev.key === "Enter"){ const r = crate && crate.items[crate.pos]; if(r) openReviewModal(r.artist, r.title); }
   });
-  stage.addEventListener("wheel", ev => {
-    if(Math.abs(ev.deltaX) <= Math.abs(ev.deltaY) || !crate) return;
-    ev.preventDefault();
-    crate.wheel = (crate.wheel || 0) + ev.deltaX;
-    if(Math.abs(crate.wheel) > 40){ crateStep(Math.sign(crate.wheel)); crate.wheel = 0; }
-  }, {passive: false});
 }
 
 /* ---------- DASHBOARD ---------- */
@@ -7888,9 +7887,9 @@ function paintCover(key, url){
     if(img) img.remove();
     el.insertAdjacentHTML("beforeend", coverImgHtml(url));
   });
-  // Records in the Collection crate.
+  // The cover in the Collection tab.
   document.querySelectorAll(".crate-face").forEach(el => {
-    if(el.dataset.coverKey === key) el.innerHTML = '<img src="' + escapeHtml(url) + '" alt="" draggable="false">';
+    if(el.dataset.coverKey === key) el.innerHTML = crateImgHtml(url);
   });
 }
 
