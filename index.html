@@ -63,10 +63,10 @@
     fill:none; stroke:currentColor; stroke-width:2;
     stroke-linecap:round; stroke-linejoin:round;
   }
-  /* Purple-filled buttons: a soft white halo over a wider accent bloom, a quieter take on the
+  /* Purple-filled buttons: a wide accent bloom with no white edge, a quieter take on the
      neon h1 below. Buttons that drop the fill (secondary, needs-setup) drop it too. */
   .sync-btn, .filters button.active, .count-btn.active, .check-btn, .btn-save, .stats-tab.active{
-    --btn-glow:0 0 1px rgba(255,255,255,0.75), 0 0 6px rgba(255,255,255,0.28), 0 0 14px color-mix(in srgb, var(--gold) 55%, transparent);
+    --btn-glow:0 0 8px color-mix(in srgb, var(--gold) 60%, transparent), 0 0 22px color-mix(in srgb, var(--gold) 45%, transparent);
     box-shadow:var(--btn-glow);
   }
   .sync-btn.needs-setup, .sync-btn.secondary-btn, .check-btn.secondary{box-shadow:none;}
@@ -456,6 +456,10 @@
     text-transform:uppercase; letter-spacing:0.03em; margin-left:2px; vertical-align:middle;
   }
   .save-discover-btn{margin:16px 14px 4px; width:calc(100% - 28px);}
+  .save-first-row{display:flex; align-items:center; gap:8px; margin:10px 14px 4px; font-size:12px; color:var(--ink-dim);}
+  .save-first-row span{white-space:nowrap;}
+  .save-first-row input{width:64px; flex:none; margin:0;}
+  .save-first-row .sync-btn{margin-top:0; flex:1; padding:9px;}
   .recent-sub{font-size:12px; color:var(--ink-dim); margin-top:8px; line-height:1.5;}
   .divider-line{height:1px; background:var(--line); margin:20px 0;}
   .reviewed-badge{color:var(--teal); font-size:10px; margin-left:8px;}
@@ -662,7 +666,7 @@
   .dash-add-plus{font-size:22px; color:var(--gold); display:flex; justify-content:center;}
   /* The "+" and the folder icon share the accent, and the same soft halo as the purple buttons. */
   .dash-add-plus .icon{color:var(--gold);}
-  .dash-add-plus{filter:drop-shadow(0 0 1px rgba(255,255,255,0.6)) drop-shadow(0 0 5px color-mix(in srgb, var(--gold) 60%, transparent));}
+  .dash-add-plus{filter:drop-shadow(0 0 4px color-mix(in srgb, var(--gold) 65%, transparent)) drop-shadow(0 0 10px color-mix(in srgb, var(--gold) 45%, transparent));}
   .dash-add .dash-title{color:var(--ink-dim);}
   .dash-card.has-kebab .dash-card-top{padding-right:26px;}
   .dash-delete{
@@ -1976,11 +1980,12 @@ function getFilteredReviews(){
   const byRecent = (a, b) => recency(b) - recency(a) || byReviewed(a, b);
   const sorters = {
     recent: byRecent,
-    // Personal scores: rotation first, pull breaks ties, then distinctiveness.
+    // Personal scores: rotation first, pull breaks ties, then distinctiveness, then most listens.
     rotation: (a, b) =>
       axisRank(a, "rotation") - axisRank(b, "rotation") ||
       axisRank(a, "pull") - axisRank(b, "pull") ||
-      axisRank(a, "distinctiveness") - axisRank(b, "distinctiveness"),
+      axisRank(a, "distinctiveness") - axisRank(b, "distinctiveness") ||
+      listensFor(b.artist, b.title) - listensFor(a.artist, a.title),
     listens: (a, b) => listensFor(b.artist, b.title) - listensFor(a.artist, a.title) || byRecent(a, b),
     artist: (a, b) => a.artist.localeCompare(b.artist),
     album: (a, b) => a.title.localeCompare(b.title),
@@ -2048,7 +2053,15 @@ function renderReviewsResultsArea(){
 
   const saveRow = document.createElement("div");
   saveRow.className = "add-album-row";
-  saveRow.innerHTML = '<button class="sync-btn save-discover-btn" onclick="saveReviewsFilterAsList()">Make a list from these ' + filtered.length + ' albums</button>';
+  saveRow.innerHTML =
+    '<button class="sync-btn save-discover-btn" onclick="saveReviewsFilterAsList()">Make a list from all ' + filtered.length + ' albums</button>' +
+    (filtered.length > 1 ?
+      '<div class="save-first-row">' +
+        '<span>or just the first</span>' +
+        '<input type="number" id="saveFirstCount" class="reviews-search" min="1" max="' + filtered.length + '" value="' + Math.min(10, filtered.length) + '"' +
+          ' onkeydown="if(event.key===\'Enter\') saveReviewsFilterFirst()">' +
+        '<button class="sync-btn secondary-btn" onclick="saveReviewsFilterFirst()">Make list</button>' +
+      '</div>' : '');
   content.appendChild(saveRow);
 }
 function rangeLabelFor(axisKey){
@@ -2070,10 +2083,21 @@ function reviewsFilterLabel(){
   if(reviewsFilter.artist) parts.push(reviewsArtistLabel());
   return parts.length ? "Reviewed: " + parts.join(" / ") : "All Reviewed Albums";
 }
-function saveReviewsFilterAsList(){
-  const filtered = getFilteredReviews();
+function saveReviewsFilterFirst(){
+  const input = document.getElementById("saveFirstCount");
+  const n = parseInt(input && input.value, 10);
+  if(!(n >= 1)){ if(input) input.focus(); return; }
+  saveReviewsFilterAsList(n);
+}
+// limit: keep only the first N albums in the current sort order (omit for all of them).
+function saveReviewsFilterAsList(limit){
+  let filtered = getFilteredReviews();
   if(filtered.length === 0) return;
   let label = reviewsFilterLabel();
+  if(limit && limit < filtered.length){
+    filtered = filtered.slice(0, limit);
+    label = "Top " + limit + " · " + label;
+  }
   const albums = filtered.map(r => ({a: r.artist, t: r.title, y: r.year || "", g: ""}));
   let id = slugify(label);
   const existingIds = new Set(getAllLists().map(l => l.id));
