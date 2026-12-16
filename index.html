@@ -4622,6 +4622,81 @@ function genreLabelsForReview(r){
   return genresForReview(r).hits.map(h => h.sub ? gi.subs[h.sub].sub.label : gi.tree[h.pi].label);
 }
 
+/* ---------- GENRE SUGGESTIONS ----------
+   What This Week fills into an album's genres before you review it. Your own data comes first:
+   the album's review, its hand-sorted ALBUM_GENRES entry, its built-in list's genre, then what
+   you've tagged the artist's other albums. Only then Last.fm's tags, ranked against the genre list. */
+const GENRE_PICK_MAX = 2;
+// Format, season and collection tags: real tags on your reviews, but never a genre to suggest.
+function notGenreTagSet(){
+  const set = collectionTagSet();
+  (typeof NOT_GENRE_TAGS !== "undefined" ? NOT_GENRE_TAGS : []).forEach(t => set.add(t));
+  return set;
+}
+// Up to two genres from a ranked tag list (Last.fm's order, or most-used first). Tags the genre
+// list knows win, sub-genres before a bare parent, never two for the same sub-genre. A list with
+// nothing the genre list knows keeps its top tags as they are, so there's still something to edit.
+function pickGenreTags(tags, artist){
+  const gi = genreIndex(), skip = notGenreTagSet(), seen = {}, clean = [];
+  (tags || []).forEach(t => {
+    const n = String(t || "").toLowerCase().trim();
+    if(!n || seen[n] || skip.has(n) || /^\d+s?$/.test(n) || DISCOVER_JUNK_TAG.test(n) ||
+      (artist && normName(n) === normName(artist))) return;
+    seen[n] = 1;
+    clean.push(n);
+  });
+  const subs = [], parents = [];
+  clean.forEach(n => {
+    const h = genreTagHit(gi, n);
+    if(!h) return;
+    if(h.sub){ if(!subs.some(x => x.h.sub === h.sub)) subs.push({n: n, h: h}); }
+    else if(!parents.some(x => x.h.pi === h.pi)) parents.push({n: n, h: h});
+  });
+  const out = subs.slice(0, GENRE_PICK_MAX);
+  // A bare parent only when it's a different genre from what's already picked.
+  parents.forEach(p => { if(out.length < GENRE_PICK_MAX && !out.some(x => x.h.pi === p.h.pi)) out.push(p); });
+  return out.length ? out.map(x => x.n) : clean.slice(0, GENRE_PICK_MAX);
+}
+function genreTagsKnown(tags){
+  const gi = genreIndex();
+  return (tags || []).some(t => genreTagHit(gi, t));
+}
+// normName(artist) → [tags], most-used first, across all your reviews: built once per check.
+function artistGenreIndex(reviews){
+  const counts = {};
+  Object.values(reviews).forEach(r => {
+    const a = normName(r.artist);
+    if(!a || !r.genres) return;
+    const c = counts[a] || (counts[a] = {});
+    r.genres.forEach((g, i) => {
+      const t = String(g).toLowerCase().trim();
+      // An album's first genre is its main one, so it outweighs the second.
+      if(t) c[t] = (c[t] || 0) + (i === 0 ? 2 : 1);
+    });
+  });
+  const out = {};
+  Object.keys(counts).forEach(a => { out[a] = Object.keys(counts[a]).sort((x, y) => counts[a][y] - counts[a][x]); });
+  return out;
+}
+// The genres your own data gives this album, or null when it says nothing.
+function ownGenresFor(artist, title, reviews, byArtist){
+  const r = reviews[reviewKey(artist, title)];
+  if(r && r.genres && r.genres.length) return r.genres.slice(0, GENRE_PICK_MAX);
+  const gi = genreIndex(), key = genreAlbumKey(artist, title);
+  const sorted = gi.byAlbum[key];
+  if(sorted && sorted.length) return sorted.slice(0, GENRE_PICK_MAX).map(id => gi.subs[id].sub.label);
+  if(gi.fromLists[key]){
+    const fromList = pickGenreTags(gi.fromLists[key].split(/\s*\/\s*/), artist);
+    if(fromList.length) return fromList;
+  }
+  const artistTags = byArtist && byArtist[normName(artist)];
+  if(artistTags && artistTags.length){
+    const fromArtist = pickGenreTags(artistTags, artist);
+    if(fromArtist.length) return fromArtist;
+  }
+  return null;
+}
+
 let statsGenreSel = null;      // GENRE_TREE id, or "unsorted"; null: the biggest
 let statsGenreSub = null;      // sub-genre id within it, null: the whole parent
 let statsGenreSort = "albums"; // "albums" | "avg"
@@ -4669,7 +4744,7 @@ function fillStatsGenres(){
   const gi = genreIndex();
   const reviews = Object.values(loadReviews());
   const parents = gi.tree.map(() => null), subs = {};
-  const unsorted = statsNewBucket(), unknownTags = {}, collectionTags = collectionTagSet();
+  const unsorted = statsNewBucket(), unknownTags = {}, collectionTags = notGenreTagSet();
   reviews.forEach(r => {
     const g = genresForReview(r);
     g.unknown.forEach(t => { if(t && !collectionTags.has(t)) unknownTags[t] = (unknownTags[t] || 0) + 1; });
@@ -8331,12 +8406,12 @@ async function fetchLastfmListeners(al){
 }
 // Personal bookkeeping tags, not genres.
 const DISCOVER_JUNK_TAG = /^(my top songs|spotify|seen live|favou?rites?|albums i own|under \d+.*)$/i;
-function lastfmTopTagNames(data, artist){
+function lastfmTopTagNames(data, artist, limit){
   const tag = data && data.toptags && data.toptags.tag;
   if(!tag) return [];
   return (Array.isArray(tag) ? tag : [tag]).map(t => t && t.name)
     .filter(n => n && !/^\d+s?$/i.test(n.trim()) && !DISCOVER_JUNK_TAG.test(n.trim()) && normName(n) !== normName(artist))
-    .slice(0, 3).map(n => n.toLowerCase());
+    .slice(0, limit || 3).map(n => n.toLowerCase());
 }
 async function fetchLastfmTags(al){
   // album.getinfo's bundled tags are unreliable (see fetchAlbumMeta), so tags come from gettoptags.
@@ -8694,21 +8769,29 @@ async function fetchAlbumMeta(artist, album, need){
       // leave track count and year empty — Spotify or a guess fills in
     }
   }
-  if(tagsRes){
-    try{
-      const tagsData = await tagsRes.json();
-      if(!tagsData.error && tagsData.toptags && tagsData.toptags.tag){
-        const tags = tagsData.toptags.tag;
-        const arr = Array.isArray(tags) ? tags : [tags];
-        // Skip year/decade-style tags ("2022", "90s", "2000s") — not useful as a genre.
-        const isNumericTag = n => /^\d+s?$/i.test(n.trim());
-        out.genres = arr.map(t => t.name).filter(n => n && !isNumericTag(n)).slice(0, 2);
-      }
-    }catch(tagsErr){
-      // leave genres empty if this call fails — don't let it break the rest of the result
+  if(need.tags){
+    let albumTags = [];
+    if(tagsRes){
+      try{ albumTags = lastfmTopTagNames(await tagsRes.json(), artist, LASTFM_GENRE_TAGS); }
+      catch(tagsErr){ /* leave genres empty if this call fails — don't let it break the rest of the result */ }
     }
+    out.genres = await rankLastfmGenres(artist, albumTags);
   }
   return out;
+}
+// How many of Last.fm's top tags are weighed against the genre list: past ~6 they're mostly noise.
+const LASTFM_GENRE_TAGS = 6;
+// The album's tags ranked against the genre list. When none of them is in it (or the album has no
+// tags, as with most new releases), the artist's tags get the same treatment; the album's raw tags
+// are only the answer when neither has anything the genre list knows.
+async function rankLastfmGenres(artist, albumTags){
+  const fromAlbum = pickGenreTags(albumTags, artist);
+  if(genreTagsKnown(fromAlbum)) return fromAlbum;
+  const artistTags = lastfmTopTagNames(await fetchLastfmJson("https://ws.audioscrobbler.com/2.0/?method=artist.gettoptags&api_key=" +
+    encodeURIComponent(settings.apiKey) + "&artist=" + encodeURIComponent(artist) + "&autocorrect=1&format=json"), artist, LASTFM_GENRE_TAGS);
+  const fromArtist = pickGenreTags(artistTags, artist);
+  if(genreTagsKnown(fromArtist)) return fromArtist;
+  return fromAlbum.length ? fromAlbum : fromArtist;
 }
 
 /* ---------- HISTORY BACK-FILL ----------
@@ -8920,6 +9003,7 @@ async function generateRecentListens(){
     });
   }
   const reviewsNow = loadReviews();
+  const genresByArtist = artistGenreIndex(reviewsNow);
   const BATCH_SIZE = 6;
   const scored = [];
   const spState = newSpotifyLookupState();
@@ -8937,8 +9021,11 @@ async function generateRecentListens(){
       }
       const groupKey = g.artist.toLowerCase() + "|" + g.album.toLowerCase();
       const known = knownTrackCounts[groupKey];
-      const review = reviewsNow[reviewKey(g.artist, g.album)];
-      const savedGenres = previousGenres[groupKey] || (review && review.genres && review.genres.length ? review.genres.slice(0, 2) : null);
+      // Your own data (review, ALBUM_GENRES, lists, the artist's other albums) beats Last.fm; the
+      // last check's Last.fm pick is reused, re-ranked, so it doesn't cost another lookup.
+      const cachedGenres = previousGenres[groupKey] ? pickGenreTags(previousGenres[groupKey], g.artist) : [];
+      const savedGenres = ownGenresFor(g.artist, g.album, reviewsNow, genresByArtist) ||
+        (cachedGenres.length ? cachedGenres : null);
       // Last.fm's album.getinfo is only here for the track count; skip it once one is settled.
       const settledCount = preferredTrackCount(g.artist, g.album, sp, known ? known.trackCount : 0);
       const need = {info: !settledCount, tags: !savedGenres};

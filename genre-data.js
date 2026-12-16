@@ -14,64 +14,66 @@ const GENRE_TREE = [
   {id: "indie", label: "Indie & Alternative", tags: ["indie", "alternative", "alt"], subs: [
     {id: "indie-rock",  label: "Indie Rock",          tags: ["indie rock", "noise pop", "jangle rock"]},
     {id: "slacker",     label: "Slacker & Lo-fi",     tags: ["slacker rock", "lo-fi", "lofi", "lo-fi indie", "lo-fi rock"]},
-    {id: "indie-pop",   label: "Indie Pop",           tags: ["indie pop", "twee", "twee pop", "jangle pop", "chamber pop"]},
+    {id: "indie-pop",   label: "Indie Pop",           tags: ["indie pop", "twee", "twee pop", "jangle pop", "chamber pop", "alt pop", "alternative pop"]},
     {id: "bedroom-pop", label: "Bedroom Pop",         tags: ["bedroom pop"]},
-    {id: "dream-pop",   label: "Dream Pop & Shoegaze", tags: ["dream pop", "shoegaze", "ethereal", "dreampop"]},
+    {id: "dream-pop",   label: "Dream Pop & Shoegaze", tags: ["dream pop", "shoegaze", "ethereal", "dreampop", "hypnagogic pop"]},
     {id: "post-punk",   label: "Post-Punk",           tags: ["post-punk", "post punk", "art punk", "new wave"]},
     {id: "art-rock",    label: "Art & Experimental Rock", tags: ["art rock", "experimental rock", "experimental", "avant-garde", "avant-prog", "post-rock"]},
-    {id: "slowcore",    label: "Slowcore",            tags: ["slowcore", "sadcore"]}
+    {id: "slowcore",    label: "Slowcore",            tags: ["slowcore", "sadcore"]},
+    {id: "indietronica", label: "Indietronica",       tags: ["indietronica", "ambient pop", "electronic indie"]}
   ]},
   {id: "emo", label: "Emo & Punk", tags: [], subs: [
-    {id: "midwest-emo", label: "Midwest Emo",         tags: ["midwest emo", "emo revival", "math rock", "twinkle daddies"]},
+    {id: "midwest-emo", label: "Midwest Emo",         tags: ["midwest emo", "emo revival", "math rock", "twinkle daddies", "orgcore revival", "orgcore"]},
     {id: "emo",         label: "Emo",                 tags: ["emo", "emo pop", "emocore"]},
-    {id: "pop-punk",    label: "Pop-Punk",            tags: ["pop punk", "pop-punk", "easycore"]},
-    {id: "punk",        label: "Punk & Ska",          tags: ["punk", "punk rock", "skate punk", "ska punk", "ska", "garage punk", "proto-punk"]},
-    {id: "hardcore",    label: "Hardcore & Post-Hardcore", tags: ["hardcore", "hardcore punk", "post-hardcore", "melodic hardcore", "screamo", "metalcore"]},
+    {id: "pop-punk",    label: "Pop-Punk",            tags: ["pop punk", "pop-punk", "easycore", "emo pop punk"]},
+    {id: "punk",        label: "Punk & Ska",          tags: ["punk", "punk rock", "skate punk", "ska punk", "ska", "garage punk", "proto-punk", "garage rock"]},
+    {id: "hardcore",    label: "Hardcore & Post-Hardcore", tags: ["hardcore", "hardcore punk", "post-hardcore", "melodic hardcore", "screamo", "metalcore", "alternative metal"]},
     {id: "folk-punk",   label: "Folk Punk",           tags: ["folk punk", "anti-folk", "antifolk"]}
   ]},
   {id: "rock", label: "Rock", tags: ["rock"], subs: [
     {id: "classic-rock", label: "Classic Rock",       tags: ["classic rock", "60s", "british invasion", "beat"]},
     {id: "heartland",   label: "Heartland & Roots",   tags: ["heartland rock", "roots rock", "americana rock"]},
-    {id: "psych",       label: "Psych & Prog",        tags: ["psychedelic", "psychedelic rock", "psychedelic pop", "progressive rock", "prog rock", "prog"]},
+    {id: "psych",       label: "Psych & Prog",        tags: ["psychedelic", "psychedelic rock", "psychedelic pop", "progressive rock", "prog rock", "prog", "neo-psychedelia", "neo psychedelia"]},
     {id: "glam",        label: "Glam & Hard Rock",    tags: ["glam rock", "glam", "hard rock", "arena rock"]},
     {id: "alt-rock",    label: "Alt Rock",            tags: ["alternative rock", "post-grunge", "britpop", "pop rock"]},
-    {id: "grunge",      label: "Grunge & Noise",      tags: ["grunge", "noise rock", "noise"]},
+    {id: "grunge",      label: "Grunge & Noise",      tags: ["grunge", "noise rock", "noise", "industrial rock"]},
     {id: "pop-rock",    label: "Pop & Power Rock",    tags: ["power pop", "piano rock"]},
     {id: "soft-rock",   label: "Soft Rock",           tags: ["soft rock", "yacht rock", "adult contemporary", "sophisti-pop"]}
   ]},
   {id: "folk", label: "Folk & Singer-Songwriter", tags: [], subs: [
     {id: "singer-songwriter", label: "Singer-Songwriter", tags: ["singer-songwriter", "singer songwriter", "acoustic"]},
     {id: "folk",        label: "Folk",                tags: ["folk", "contemporary folk", "traditional folk"]},
-    {id: "indie-folk",  label: "Indie Folk",          tags: ["indie folk", "chamber folk", "freak folk", "folktronica"]},
+    {id: "indie-folk",  label: "Indie Folk",          tags: ["indie folk", "chamber folk", "freak folk", "folktronica", "alt folk", "folk pop", "indie country"]},
     {id: "folk-rock",   label: "Folk Rock",           tags: ["folk rock"]}
   ]},
   {id: "pop", label: "Pop", tags: ["pop"], subs: [
     {id: "pop",         label: "Pop",                 tags: ["mainstream pop", "teen pop", "soul pop"]},
-    {id: "dance-pop",   label: "Dance-Pop & Disco",   tags: ["dance-pop", "dance pop", "disco", "nu-disco", "nu disco", "electropop", "electroclash"]},
+    {id: "dance-pop",   label: "Dance-Pop & Disco",   tags: ["dance-pop", "dance pop", "disco", "nu-disco", "nu disco", "electropop", "electro pop", "electroclash"]},
     {id: "synth-pop",   label: "Synth-Pop",           tags: ["synthpop", "synth-pop", "synth pop", "chillwave"]},
     {id: "art-pop",     label: "Art Pop",             tags: ["art pop", "baroque pop", "experimental pop"]},
-    {id: "hyperpop",    label: "Hyperpop & Digicore", tags: ["hyperpop", "digicore", "glitchcore", "bubblegum bass"]},
-    {id: "city-pop",    label: "City Pop",            tags: ["city pop", "j-pop", "exotica"]}
+    {id: "hyperpop",    label: "Hyperpop & Digicore", tags: ["hyperpop", "digicore", "glitchcore", "bubblegum bass", "glitch pop"]},
+    {id: "city-pop",    label: "City Pop",            tags: ["city pop", "j-pop"]}
   ]},
   {id: "rnb", label: "R&B & Soul", tags: ["rnb", "r&b", "soul", "rhythm and blues"], subs: [
     {id: "soul",        label: "Soul",                tags: ["classic soul", "southern soul", "northern soul", "motown"]},
-    {id: "neo-soul",    label: "Neo-Soul",            tags: ["neo-soul", "neo soul"]},
+    {id: "neo-soul",    label: "Neo-Soul",            tags: ["neo-soul", "neo soul", "indie soul"]},
     {id: "funk",        label: "Funk",                tags: ["funk", "p-funk", "psychedelic soul"]},
-    {id: "rnb",         label: "Contemporary R&B",    tags: ["contemporary r&b", "alternative r&b", "alt r&b", "alternative rnb", "quiet storm"]}
+    {id: "rnb",         label: "Contemporary R&B",    tags: ["contemporary r&b", "alternative r&b", "alt r&b", "alternative rnb", "alt rnb", "contemporary rnb", "quiet storm"]}
   ]},
   {id: "hiphop", label: "Hip-Hop", tags: ["hip-hop", "hip hop", "rap"], subs: [
-    {id: "hip-hop",     label: "Hip-Hop",             tags: ["east coast hip hop", "southern hip hop", "conscious hip hop", "west coast hip hop"]},
-    {id: "abstract",    label: "Abstract & Experimental", tags: ["abstract hip hop", "experimental hip hop", "underground hip hop", "industrial hip hop", "jazz rap"]},
-    {id: "rage",        label: "Rage & Plugg",        tags: ["rage", "plugg", "pluggnb", "cloud rap", "trap"]}
+    {id: "hip-hop",     label: "Hip-Hop",             tags: ["east coast hip hop", "southern hip hop", "conscious hip hop", "west coast hip hop", "boom bap", "hardcore hip hop", "pop rap"]},
+    {id: "abstract",    label: "Abstract & Experimental", tags: ["abstract hip hop", "experimental hip hop", "underground hip hop", "industrial hip hop", "jazz rap", "glitch hop", "art rap"]},
+    {id: "rage",        label: "Rage & Plugg",        tags: ["rage", "plugg", "pluggnb", "cloud rap", "trap", "rage rap", "emo rap"]}
   ]},
   {id: "electronic", label: "Electronic", tags: ["electronic", "electronica", "dance"], subs: [
-    {id: "house",       label: "House",               tags: ["house", "deep house", "chicago house", "french house", "filter house"]},
-    {id: "ambient-idm", label: "Ambient & IDM",       tags: ["ambient", "idm", "glitch", "microsound", "downtempo", "ambient techno"]},
-    {id: "club",        label: "Club & Breakbeat",    tags: ["drum and bass", "uk garage", "breakbeat", "2-step", "jungle", "trip-hop", "trip hop", "edm", "singeli"]}
+    {id: "house",       label: "House",               tags: ["house", "deep house", "chicago house", "french house", "filter house", "electro house", "microhouse"]},
+    {id: "ambient-idm", label: "Ambient & IDM",       tags: ["ambient", "idm", "glitch", "microsound", "downtempo", "ambient techno", "chillout"]},
+    {id: "club",        label: "Club & Breakbeat",    tags: ["drum and bass", "uk garage", "breakbeat", "2-step", "jungle", "trip-hop", "trip hop", "edm", "electronic dance music", "singeli", "hard dance", "dariacore", "deconstructed club"]}
   ]},
-  {id: "jazz", label: "Jazz", tags: ["jazz"], subs: [
-    {id: "vocal-jazz",  label: "Vocal Jazz",          tags: ["vocal jazz", "traditional pop", "standards"]},
-    {id: "fusion",      label: "Modern & Fusion",     tags: ["jazz fusion", "fusion", "post-bop", "modern jazz", "jazz-funk", "nu jazz"]}
+  {id: "jazz", label: "Jazz", tags: ["jazz", "jazz piano"], subs: [
+    {id: "vocal-jazz",  label: "Vocal Jazz",          tags: ["vocal jazz", "traditional pop", "standards", "theatrical jazz"]},
+    {id: "lounge",      label: "Lounge & Easy Listening", tags: ["lounge", "easy listening", "exotica", "space age pop"]},
+    {id: "fusion",      label: "Modern & Fusion",     tags: ["jazz fusion", "fusion", "post-bop", "modern jazz", "jazz-funk", "nu jazz", "jazz-rock", "jazz rock"]}
   ]},
   {id: "country", label: "Country & Americana", tags: [], subs: [
     {id: "country",     label: "Country",             tags: ["country", "classic country", "outlaw country", "country pop", "countrypolitan"]},
@@ -79,23 +81,29 @@ const GENRE_TREE = [
     {id: "alt-country", label: "Alt-Country",         tags: ["alt-country", "alt country", "americana", "alternative country"]}
   ]},
   {id: "christian", label: "Christian & Gospel", tags: ["christian"], subs: [
-    {id: "ccm",         label: "CCM & Christian Rock", tags: ["ccm", "contemporary christian", "christian pop", "christian rock", "worship"]},
-    {id: "gospel",      label: "Gospel",              tags: ["gospel", "southern gospel", "urban contemporary gospel", "black gospel"]}
+    {id: "ccm",         label: "CCM & Christian Rock", tags: ["ccm", "contemporary christian", "christian pop", "christian rock", "worship", "praise and worship"]},
+    {id: "gospel",      label: "Gospel",              tags: ["gospel", "southern gospel", "urban contemporary gospel", "black gospel", "contemporary gospel"]}
   ]},
   {id: "global", label: "Global", tags: ["world", "world music"], subs: [
     {id: "brazilian",   label: "Brazilian",           tags: ["mpb", "bossa nova", "brazilian", "samba", "tropicalia"]},
-    {id: "african",     label: "African",             tags: ["afrobeats", "afrobeat", "afropop", "afro-rock", "highlife", "mbalax", "african", "afroswing"]},
+    {id: "african",     label: "African",             tags: ["afrobeats", "afrobeat", "afropop", "afro-pop", "afro-rock", "highlife", "mbalax", "african", "afroswing"]},
     {id: "latin",       label: "Latin & Caribbean",   tags: ["latin", "merengue", "bachata", "salsa", "tango", "calypso", "reggaeton", "reggae", "cumbia"]},
-    {id: "european",    label: "European",            tags: ["chanson", "french pop", "cantautori", "cantautore", "italian", "laiko", "laïko", "greek"]},
-    {id: "middle-east", label: "Middle Eastern & Turkish", tags: ["anatolian rock", "turkish psychedelic", "turkish", "persian pop", "persian", "iranian"]},
-    {id: "asian",       label: "Asian Pop & Rock",    tags: ["mandopop", "cantopop", "c-pop", "v-pop", "k-pop", "opm", "pinoy rock"]}
+    {id: "european",    label: "European",            tags: ["chanson", "french pop", "cantautori", "cantautore", "italian", "canzone d'autore", "laiko", "laïko", "greek", "greek pop", "french", "flamenco"]},
+    {id: "middle-east", label: "Middle Eastern & Turkish", tags: ["anatolian rock", "turkish psychedelic", "turkish", "persian pop", "persian", "iranian", "türkü", "turku", "tortuque"]},
+    {id: "asian",       label: "Asian Pop & Rock",    tags: ["mandopop", "cantopop", "c-pop", "chinese pop", "v-pop", "k-pop", "opm", "pinoy rock"]}
   ]},
-  {id: "screen", label: "Soundtrack & Stage", tags: ["soundtrack"], subs: [
-    {id: "film",        label: "Film",                tags: ["film score", "score", "disney", "film soundtrack"]},
+  {id: "screen", label: "Soundtrack & Stage", tags: ["soundtrack", "ost"], subs: [
+    {id: "film",        label: "Film",                tags: ["film score", "score", "disney", "film soundtrack", "movie soundtrack", "cinematic classical"]},
     {id: "game",        label: "Video Game",          tags: ["video game music", "video game soundtrack", "vgm", "game soundtrack"]},
     {id: "stage",       label: "Musical Theatre",     tags: ["musical", "musical theatre", "musical theater", "broadway", "show tunes"]}
   ]}
 ];
+
+// Tags that say something other than the genre (format, season, who made it). They stay on your
+// reviews, but the Genres card doesn't list them as unknown and This Week never fills them in.
+const NOT_GENRE_TAGS = ["christmas", "holiday", "vinyl", "live", "demo", "senior", "instrumental", "piano",
+  "female vocalists", "male vocalists", "seen live", "albums i own", "favorites", "favourites", "favorite",
+  "favourite", "beautiful", "chill", "love", "mellow", "american", "british", "canadian", "australian", "usa", "uk"];
 
 // Sorted from the 2026-11-20 export. A few are by the artist's usual sound where the album
 // itself was new to me — change any you'd file differently.
