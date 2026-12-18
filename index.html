@@ -495,6 +495,21 @@
   .discover-cover{width:44px; height:44px; border-radius:6px; flex:none; object-fit:cover; background:var(--card-hi);}
   .discover-card.album-link{cursor:pointer;}
   .discover-stamp{font-size:10.5px; color:var(--ink-dim); padding:12px 10px 0;}
+  /* Pick an album (second view of the New tab): one big cover, like the Collection's. */
+  .pick-wrap{padding:4px 10px 28px;}
+  .pick-wrap .count-picker{margin-top:14px;}
+  .pick-sub{font-size:11px; color:var(--ink-dim); margin-top:10px; line-height:1.5; text-align:center;}
+  .pick-wrap .review-vibe-opts{justify-content:center; gap:8px;}
+  .pick-wrap .review-vibe-opt{width:46px; height:46px; padding:5px;}
+  .pick-wrap .review-vibe-opt.vibe-all{width:auto; height:46px;}
+  .pick-select{
+    width:100%; margin-top:12px; background:var(--card); border:1px solid var(--line); color:var(--ink);
+    font-family:var(--font-body); font-size:12px; padding:9px 10px; border-radius:8px;
+  }
+  .pick-stage{touch-action:auto; width:min(100%, 320px);}
+  .pick-stage .crate-face-text{padding:18%;}
+  .pick-actions{display:flex; gap:8px; margin-top:6px;}
+  .pick-actions .sync-btn{flex:1; margin-top:10px;}
   .discover-links{
     display:grid; grid-template-columns:repeat(auto-fill, minmax(98px, 1fr));
     gap:8px; padding:0 10px 24px;
@@ -832,9 +847,12 @@
   </div>
 
   <div id="discoverHeader" class="hidden">
-    <h1>New Releases</h1>
-    <button class="sync-btn" id="discoverGenerateBtn" onclick="generateDiscover()">Refresh</button>
-    <div class="sync-note" id="discoverNote"></div>
+    <h1 id="discoverTitle">New Releases</h1>
+    <div class="stats-tabs" id="newTabs" role="tablist"></div>
+    <div id="discoverReleaseControls">
+      <button class="sync-btn" id="discoverGenerateBtn" onclick="generateDiscover()">Refresh</button>
+      <div class="sync-note" id="discoverNote"></div>
+    </div>
   </div>
   <div id="recentHeader" class="hidden">
     <h1>Recent Listens</h1>
@@ -3942,6 +3960,24 @@ function estFullListens(e){ return estFullListensIn(e); }
 let section = "lists"; // "lists" | "discover" | "recent" | "reviews" | "stats"
 let discoverInitialized = false;
 let reviewsInitialized = false;
+// Pick an album (the New tab's second view): see PICK AN ALBUM further down.
+// Weights are per album, so any one "In rotation" album is 5× as likely as any one "Will come
+// back to it" album, however many of each there are (not 5× for the category as a whole).
+const PICK_ROTATION_LEVELS = {"In rotation": 5, "Will come back to it": 1};
+const PICK_RECENT_MAX = 25;
+let newView = localStorage.getItem("ll_new_view") === "pick" ? "pick" : "releases";
+
+function loadPickJson(key, fallback){
+  try{ const v = JSON.parse(localStorage.getItem(key)); return v == null ? fallback : v; }
+  catch(e){ return fallback; }
+}
+function savePickJson(key, value){
+  try{ localStorage.setItem(key, JSON.stringify(value)); }catch(e){ /* a preference: fine to lose */ }
+}
+// {source: "rotation"|"list", list: {kind: "list"|"folder", id} | null, vibe: VIBE_EMOTES id or ""}
+let pickPrefs = Object.assign({source: "rotation", list: null, vibe: ""}, loadPickJson("ll_pick_prefs", {}));
+let pickRecent = loadPickJson("ll_pick_recent", []);
+let pickCurrent = loadPickJson("ll_pick_current", null);   // {a, t, from}
 
 function render(){
   fitReviewsFilters();                         // releases the page as soon as you leave Logged
@@ -8582,6 +8618,8 @@ function updateDiscoverHeader(){
 function renderDiscoverResultsArea(){
   starReset();
   if(section !== "discover") return;
+  renderNewTabs();
+  if(newView === "pick"){ renderPicker(); return; }
   if(!discoverResults) discoverResults = loadDiscoverResults();
   updateDiscoverHeader();
   const content = document.getElementById("content");
@@ -8636,6 +8674,214 @@ function saveDiscoverAsList(){
   customLists.push({id, title: label, albums});
   saveCustomLists(customLists);
   goList(id);
+}
+
+/* ---------- PICK AN ALBUM (the New tab's second view) ----------
+   A random album from one of two places:
+   - Rotation: logged albums you'd play again. "In rotation" ones come up PICK_ROTATION_WEIGHT
+     times as often as "Will come back to it" ones. Can be narrowed to one vibe.
+   - A list or folder you choose: only albums you haven't listened to yet (hidden ones skipped,
+     an album in several of a folder's lists counted once).
+   The last few picks are held back while there are others to choose from. */
+function savePickPrefs(){ savePickJson("ll_pick_prefs", pickPrefs); }
+
+function setNewView(v){
+  if(v === newView) return;
+  newView = v;
+  try{ localStorage.setItem("ll_new_view", v); }catch(e){}
+  window.scrollTo(0, 0);
+  renderDiscoverResultsArea();
+}
+function renderNewTabs(){
+  const pick = newView === "pick";
+  document.getElementById("discoverTitle").textContent = pick ? "Pick an Album" : "New Releases";
+  document.getElementById("discoverReleaseControls").classList.toggle("hidden", pick);
+  document.getElementById("newTabs").innerHTML = [["releases", "New releases"], ["pick", "Pick an album"]].map(([id, label]) =>
+    '<button role="tab" aria-selected="' + (id === newView) + '" class="stats-tab' + (id === newView ? ' active' : '') +
+      '" onclick="setNewView(\'' + id + '\')">' + label + '</button>').join("");
+}
+
+/* --- sources --- */
+function pickRotationPool(){
+  return Object.values(loadReviews())
+    .filter(r => r && r.artist && r.title && PICK_ROTATION_LEVELS[r.rotation])
+    .map(r => ({a: r.artist, t: r.title, w: PICK_ROTATION_LEVELS[r.rotation], review: r}));
+}
+function pickUnplayedIn(lists){
+  const seen = new Set(), out = [];
+  lists.forEach(list => {
+    const prog = getProgressFor(list.id);
+    effectiveAlbums(list).forEach((al, i) => {
+      if(entryForIn(prog, i).hidden || isListenedIn(list, prog, i)) return;
+      const a = lookupArtistIn(list, prog, i), t = lookupAlbumIn(list, prog, i);
+      const k = reviewKey(a, t);
+      if(seen.has(k)) return;
+      seen.add(k);
+      out.push({a: a, t: t, w: 1});
+    });
+  });
+  return out;
+}
+function pickListsFor(src){
+  if(!src) return [];
+  if(src.kind === "folder") return getAllLists().filter(l => getListFolder(l) === src.id);
+  return getAllLists().filter(l => l.id === src.id);
+}
+function pickSourceName(src){
+  if(!src) return "";
+  if(src.kind === "folder"){
+    const f = folders.find(x => x.id === src.id);
+    return f ? f.name : "";
+  }
+  const l = getAllLists().find(x => x.id === src.id);
+  return l ? getListTitle(l) : "";
+}
+// The saved list or folder, if it still exists; else a "List Critic" folder or list, else the first of either.
+function pickListSource(){
+  if(pickPrefs.list && pickSourceName(pickPrefs.list)) return pickPrefs.list;
+  const critic = /list\s*critic/i;
+  const f = folders.find(x => critic.test(x.name)) || null;
+  const l = f ? null : getAllLists().find(x => critic.test(getListTitle(x)));
+  if(f) return {kind: "folder", id: f.id};
+  if(l) return {kind: "list", id: l.id};
+  if(folders[0]) return {kind: "folder", id: folders[0].id};
+  const first = getAllLists()[0];
+  return first ? {kind: "list", id: first.id} : null;
+}
+function pickPool(){
+  if(pickPrefs.source === "rotation"){
+    const pool = pickRotationPool();
+    return pickPrefs.vibe ? pool.filter(x => x.review.vibe === pickPrefs.vibe) : pool;
+  }
+  return pickUnplayedIn(pickListsFor(pickListSource()));
+}
+function pickFromLabel(){
+  if(pickPrefs.source === "rotation") return pickPrefs.vibe ? "Rotation · one vibe" : "Rotation";
+  return pickSourceName(pickListSource());
+}
+
+/* --- picking --- */
+function pickWeighted(items){
+  let total = items.reduce((s, x) => s + x.w, 0);
+  let r = Math.random() * total;
+  for(const x of items){ r -= x.w; if(r < 0) return x; }
+  return items[items.length - 1];
+}
+function pickRandomAlbum(){
+  const pool = pickPool();
+  if(!pool.length){ renderPicker(); return; }
+  // Hold back recent picks, but never so many that only a handful are left to choose from.
+  const hold = new Set(pickRecent.slice(0, Math.min(PICK_RECENT_MAX, Math.floor(pool.length / 2))));
+  const fresh = pool.filter(x => !hold.has(reviewKey(x.a, x.t)));
+  const choice = pickWeighted(fresh.length ? fresh : pool);
+  const k = reviewKey(choice.a, choice.t);
+  pickCurrent = {a: choice.a, t: choice.t, from: pickFromLabel()};
+  pickRecent = [k].concat(pickRecent.filter(x => x !== k)).slice(0, PICK_RECENT_MAX);
+  savePickJson("ll_pick_current", pickCurrent);
+  savePickJson("ll_pick_recent", pickRecent);
+  renderPicker();
+}
+function openPickInSpotify(){
+  if(pickCurrent) openSpotifyAlbum(pickCurrent.a, pickCurrent.t);
+}
+function setPickSource(s){
+  pickPrefs.source = s;
+  savePickPrefs();
+  renderPicker();
+}
+function setPickVibe(id){
+  pickPrefs.vibe = id;
+  savePickPrefs();
+  renderPicker();
+}
+function setPickList(value){
+  const i = value.indexOf(":");
+  pickPrefs.list = {kind: value.slice(0, i), id: value.slice(i + 1)};
+  savePickPrefs();
+  renderPicker();
+}
+
+/* --- view --- */
+function pickListSelectHtml(current){
+  const opt = (kind, id, label, n) => {
+    const v = kind + ":" + id;
+    const sel = current && current.kind === kind && current.id === id;
+    return '<option value="' + escapeHtml(v) + '"' + (sel ? ' selected' : '') + '>' +
+      escapeHtml(label) + ' (' + n + ' unplayed)</option>';
+  };
+  let html = '<select class="pick-select" onchange="setPickList(this.value)" aria-label="Pick from">';
+  if(folders.length){
+    html += '<optgroup label="Folders">' + folders.map(f =>
+      opt("folder", f.id, f.name, pickUnplayedIn(pickListsFor({kind: "folder", id: f.id})).length)).join("") + '</optgroup>';
+  }
+  const lists = getAllLists().slice().sort((x, y) => getListTitle(x).localeCompare(getListTitle(y)));
+  html += '<optgroup label="Lists">' + lists.map(l =>
+    opt("list", l.id, getListTitle(l), pickUnplayedIn([l]).length)).join("") + '</optgroup>';
+  return html + '</select>';
+}
+function renderPicker(){
+  if(section !== "discover" || newView !== "pick") return;
+  const content = document.getElementById("content");
+  const rotation = pickPrefs.source === "rotation";
+  const pool = pickPool();
+  let html = '<div class="pick-wrap">' +
+    '<div class="count-picker">' +
+      '<button class="count-btn' + (rotation ? ' active' : '') + '" onclick="setPickSource(\'rotation\')">Rotation</button>' +
+      '<button class="count-btn' + (!rotation ? ' active' : '') + '" onclick="setPickSource(\'list\')">List or folder</button>' +
+    '</div>';
+
+  if(rotation){
+    // Only vibes that some album in rotation actually has.
+    const vibes = new Set(pickRotationPool().map(x => x.review.vibe));
+    html += '<div class="review-vibe-opts">' +
+      '<button class="review-vibe-opt vibe-all' + (!pickPrefs.vibe ? ' active' : '') + '" onclick="setPickVibe(\'\')">Any vibe</button>' +
+      VIBE_EMOTES.filter(v => vibes.has(v.id) || v.id === pickPrefs.vibe).map(v =>
+        '<button class="review-vibe-opt' + (pickPrefs.vibe === v.id ? ' active' : '') + '" onclick="setPickVibe(\'' + v.id + '\')" aria-label="Vibe">' +
+          '<img src="' + v.url + '" alt=""></button>').join("") +
+      '</div>';
+    const strong = pool.filter(x => x.w > 1).length;
+    html += '<div class="pick-sub">' + strong + ' in rotation · ' + (pool.length - strong) +
+      ' you\'ll come back to<br>Each In rotation album comes up ' + PICK_ROTATION_LEVELS["In rotation"] + '× as often</div>';
+  }else{
+    const src = pickListSource();
+    html += src ? pickListSelectHtml(src) : '';
+  }
+
+  const cur = pickCurrent;
+  html += '<div class="crate-stage pick-stage" id="pickStage" role="button" tabindex="0"' +
+    (cur ? ' aria-label="Open in Spotify"' : '') + '></div>' +
+    '<div class="crate-info" id="pickInfo"></div>' +
+    '<div class="pick-actions">' +
+      '<button class="sync-btn"' + (pool.length ? '' : ' disabled') + ' onclick="pickRandomAlbum()">' + (cur ? 'Pick another' : 'Pick an album') + '</button>' +
+      (cur ? '<button class="sync-btn secondary-btn" onclick="openPickInSpotify()">Open in Spotify</button>' : '') +
+    '</div>' +
+    (pool.length ? '' : '<div class="pick-sub">' + (rotation
+      ? (pickPrefs.vibe ? "Nothing in rotation has this vibe." : "Nothing is rated In rotation or Will come back to it yet.")
+      : "Nothing left unplayed here.") + '</div>') +
+    '</div>';
+  content.innerHTML = html;
+
+  const stage = document.getElementById("pickStage");
+  if(cur){
+    stage.appendChild(crateFaceEl({artist: cur.a, title: cur.t}));
+    stage.onclick = openPickInSpotify;
+    stage.onkeydown = e => { if(e.key === "Enter" || e.key === " "){ e.preventDefault(); openPickInSpotify(); } };
+    const r = loadReviews()[reviewKey(cur.a, cur.t)];
+    const meta = [];
+    if(cur.from) meta.push('<span>from ' + escapeHtml(cur.from) + '</span>');
+    if(r){
+      const vibe = VIBE_EMOTES.find(v => v.id === r.vibe);
+      meta.push('<span class="rating-icons">' + ratingIconHtml("rotation", r.rotation) +
+        ratingIconHtml("distinctiveness", r.distinctiveness) + ratingIconHtml("pull", r.pull) + '</span>');
+      if(vibe) meta.push('<img class="vibe-row-still" src="' + vibe.url + '" alt="">');
+    }
+    document.getElementById("pickInfo").innerHTML =
+      '<div class="crate-head">' + escapeHtml(cur.a) + ' <span>–</span> ' + escapeHtml(cur.t) + '</div>' +
+      '<div class="crate-meta">' + meta.join('<span aria-hidden="true">·</span>') + '</div>';
+    if(!cachedCoverUrl(cur.a, cur.t)) hydrateMissingCovers([{artist: cur.a, title: cur.t}]);
+  }else{
+    stage.innerHTML = '<div class="crate-face"><span class="crate-face-text">Nothing picked yet<b>Tap Pick an album</b></span></div>';
+  }
 }
 
 /* ---------- THIS WEEK (fully-listened albums from recent scrobbles) ---------- */
