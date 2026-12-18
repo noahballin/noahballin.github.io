@@ -1049,6 +1049,21 @@
     <label>Name</label>
     <input id="folderModalName" type="text" placeholder="e.g. Favorites">
   </div>
+  <div id="folderImportSection">
+    <p>
+      Optional: fill the folder with lists. Paste JSON (<em>{"folder": "…", "lists": [{"title": "…", "albums": [{"a","t","y","g"}]}]}</em>)
+      or text with a <em># List title</em> line before each list's <em>Artist — Album (Year) | Genre</em> lines.
+      Leave the name blank to use the one in the JSON.
+    </p>
+    <div class="field">
+      <label>Lists to import</label>
+      <textarea id="folderImportText" rows="8" placeholder="# Jazz Essentials&#10;Miles Davis — Kind of Blue (1959) | Jazz&#10;&#10;# Soul Essentials&#10;Marvin Gaye — What's Going On (1971) | Soul"></textarea>
+    </div>
+    <div class="field">
+      <label>…or load a file (.json or .txt)</label>
+      <input type="file" id="folderImportFile" accept=".json,.txt,application/json,text/plain" onchange="loadFolderImportFile(this.files[0])">
+    </div>
+  </div>
   <div class="modal-actions hidden" id="folderMoveRow">
     <button class="btn-close" onclick="moveFolderInOrder(-1)">&uarr; Move up</button>
     <button class="btn-close" onclick="moveFolderInOrder(1)">&darr; Move down</button>
@@ -6486,6 +6501,9 @@ function openNewFolderPrompt(){
   folderModalTargetId = null;
   document.getElementById("folderModalTitle").textContent = "New folder";
   document.getElementById("folderModalName").value = "";
+  document.getElementById("folderImportText").value = "";
+  document.getElementById("folderImportFile").value = "";
+  document.getElementById("folderImportSection").classList.remove("hidden");
   document.getElementById("folderDeleteRow").classList.add("hidden");
   document.getElementById("folderMoveRow").classList.add("hidden");
   document.getElementById("folderCheckRow").classList.add("hidden");
@@ -6498,6 +6516,7 @@ function openFolderMenu(id){
   folderModalTargetId = id;
   document.getElementById("folderModalTitle").textContent = "Folder options";
   document.getElementById("folderModalName").value = folder.name;
+  document.getElementById("folderImportSection").classList.add("hidden");
   document.getElementById("folderDeleteRow").classList.remove("hidden");
   document.getElementById("folderMoveRow").classList.remove("hidden");
   document.getElementById("folderCheckRow").classList.remove("hidden");
@@ -6505,17 +6524,98 @@ function openFolderMenu(id){
   document.getElementById("folderModal").classList.add("open");
 }
 function saveFolderModal(){
-  const name = document.getElementById("folderModalName").value.trim();
-  if(!name){ alert("Give the folder a name first."); return; }
+  let name = document.getElementById("folderModalName").value.trim();
   if(folderModalTargetId){
+    if(!name){ alert("Give the folder a name first."); return; }
     const folder = folders.find(f => f.id === folderModalTargetId);
     if(folder) folder.name = name;
-  } else {
-    folders.push({id: "folder-" + Date.now(), name, collapsed: false});
+    saveFoldersObj(folders);
+    closeAllModals();
+    render();
+    return;
   }
+  const importText = document.getElementById("folderImportText").value.trim();
+  let imported = null;
+  if(importText){
+    imported = parseFolderImport(importText);
+    if(imported.error){ alert(imported.error); return; }
+    if(!name) name = imported.folder;
+  }
+  if(!name){ alert("Give the folder a name first."); return; }
+  const folderId = "folder-" + Date.now();
+  folders.push({id: folderId, name, collapsed: false});
   saveFoldersObj(folders);
+  if(imported){
+    const existingIds = new Set(getAllLists().map(l => l.id));
+    imported.lists.forEach((l, i) => {
+      let id = slugify(l.id || l.title);
+      if(existingIds.has(id)) id = id + "-" + Date.now() + "-" + i;
+      existingIds.add(id);
+      customLists.push({id, title: l.title, albums: l.albums});
+      ensureListMeta(id).folderId = folderId;
+    });
+    saveCustomLists(customLists);
+    saveListMeta(listMeta);
+  }
   closeAllModals();
   render();
+}
+
+/* Turns pasted/loaded text into {folder, lists:[{id, title, albums}]} or {error}. Accepts JSON —
+   {folder, lists:[...]}, a bare array of lists, or a single {title, albums} list — or plain text
+   where each "# Title" line starts a list of "Artist — Album (Year) | Genre" lines. Album objects
+   keep only a/t/y/g; any extra annotation fields in the JSON are dropped. */
+function parseFolderImport(text){
+  let lists = [], folder = "";
+  const trimmed = text.trim();
+  if(trimmed[0] === "{" || trimmed[0] === "["){
+    let data;
+    try{ data = JSON.parse(trimmed); }
+    catch(e){ return {error: "That looks like JSON but couldn't be read: " + e.message}; }
+    if(Array.isArray(data)) lists = data;
+    else if(Array.isArray(data.lists)){ lists = data.lists; folder = String(data.folder || data.name || "").trim(); }
+    else if(Array.isArray(data.albums)) lists = [data];
+    else return {error: "Couldn't find any lists in that JSON (expected a \"lists\" array)."};
+    lists = lists.map(l => ({
+      id: l && l.id ? String(l.id) : "",
+      title: String((l && (l.title || l.name)) || "").trim(),
+      albums: (l && Array.isArray(l.albums) ? l.albums : [])
+        .filter(al => al && (al.a || al.artist) && (al.t || al.title))
+        .map(al => ({
+          a: String(al.a || al.artist).trim(),
+          t: String(al.t || al.title).trim(),
+          y: al.y != null ? String(al.y) : (al.year != null ? String(al.year) : ""),
+          g: String(al.g || al.genre || "")
+        }))
+    }));
+  } else {
+    let current = null;
+    trimmed.split(/\r?\n/).forEach(line => {
+      const h = line.match(/^\s*#+\s*(.+?)\s*$/);
+      if(h){ current = {id: "", title: h[1], lines: []}; lists.push(current); return; }
+      if(current) current.lines.push(line);
+    });
+    if(!lists.length) return {error: "Couldn't find any lists — start each one with a line like \"# List title\"."};
+    lists = lists.map(l => ({id: "", title: l.title, albums: parseAlbumLines(l.lines.join("\n"))}));
+  }
+  lists = lists.filter(l => l.albums.length);
+  lists.forEach((l, i) => { if(!l.title) l.title = "List " + (i + 1); });
+  if(!lists.length) return {error: "None of those lists had any albums in them."};
+  return {folder, lists};
+}
+function loadFolderImportFile(file){
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    const text = String(reader.result || "");
+    document.getElementById("folderImportText").value = text;
+    const nameInput = document.getElementById("folderModalName");
+    if(!nameInput.value.trim()){
+      const parsed = parseFolderImport(text);
+      if(!parsed.error && parsed.folder) nameInput.value = parsed.folder;
+    }
+  };
+  reader.readAsText(file);
 }
 function deleteFolderFromModal(){
   const id = folderModalTargetId;
