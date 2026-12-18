@@ -8884,14 +8884,17 @@ function pickRotationPool(){
 function pickAlbumsIn(lists, unplayedOnly){
   const seen = new Set(), out = [];
   lists.forEach(list => {
-    const prog = getProgressFor(list.id);
+    const prog = getProgressFor(list.id), title = getListTitle(list);
+    let num = 0;   // its number in the list, counted the way the list shows it: hidden albums skipped
     effectiveAlbums(list).forEach((al, i) => {
-      if(entryForIn(prog, i).hidden || (unplayedOnly && isListenedIn(list, prog, i))) return;
+      if(entryForIn(prog, i).hidden) return;
+      num++;
+      if(unplayedOnly && isListenedIn(list, prog, i)) return;
       const a = lookupArtistIn(list, prog, i), t = lookupAlbumIn(list, prog, i);
       const k = reviewKey(a, t);
       if(seen.has(k)) return;
       seen.add(k);
-      out.push({a: a, t: t, w: 1});
+      out.push({a: a, t: t, w: 1, list: title, num: num});
     });
   });
   return out;
@@ -8951,7 +8954,8 @@ async function pickRandomAlbum(){
   const fresh = pool.filter(x => !hold.has(reviewKey(x.a, x.t)));
   const choice = pickWeighted(fresh.length ? fresh : pool);
   const k = reviewKey(choice.a, choice.t);
-  pickCurrent = {a: choice.a, t: choice.t, from: pickFromLabel()};
+  // From a folder, name the list the album is actually in, with its number there.
+  pickCurrent = {a: choice.a, t: choice.t, from: choice.list || pickFromLabel(), num: choice.num || null};
   pickRecent = [k].concat(pickRecent.filter(x => x !== k)).slice(0, PICK_RECENT_MAX);
   savePickJson("ll_pick_current", pickCurrent);
   savePickJson("ll_pick_recent", pickRecent);
@@ -9100,7 +9104,7 @@ function renderPicker(){
     stage.onkeydown = e => { if(e.key === "Enter" || e.key === " "){ e.preventDefault(); openPickInSpotify(); } };
     const r = loadReviews()[reviewKey(cur.a, cur.t)];
     const meta = [];
-    if(cur.from) meta.push('<span>from ' + escapeHtml(cur.from) + '</span>');
+    if(cur.from) meta.push('<span>from ' + escapeHtml(cur.from) + (cur.num ? ' · #' + cur.num : '') + '</span>');
     if(r){
       const vibe = VIBE_EMOTES.find(v => v.id === r.vibe);
       meta.push('<span class="rating-icons">' + ratingIconHtml("rotation", r.rotation) +
