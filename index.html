@@ -1050,7 +1050,12 @@
     <input id="folderModalName" type="text" placeholder="e.g. Favorites">
   </div>
   <div id="folderImportSection">
-    <p>
+    <p id="folderImportUpdateNote" class="hidden">
+      Optional: update this folder's lists. Each imported list replaces the albums of the list with the
+      same id or title (progress on unchanged albums is kept; changed albums start fresh), and lists
+      that don't match yet are added to the folder. Same JSON or <em># List title</em> text format as a new folder.
+    </p>
+    <p id="folderImportNewNote">
       Optional: fill the folder with lists. Paste JSON (<em>{"folder": "…", "lists": [{"title": "…", "albums": [{"a","t","y","g"}]}]}</em>)
       or text with a <em># List title</em> line before each list's <em>Artist — Album (Year) | Genre</em> lines.
       Leave the name blank to use the one in the JSON.
@@ -6503,7 +6508,8 @@ function openNewFolderPrompt(){
   document.getElementById("folderModalName").value = "";
   document.getElementById("folderImportText").value = "";
   document.getElementById("folderImportFile").value = "";
-  document.getElementById("folderImportSection").classList.remove("hidden");
+  document.getElementById("folderImportNewNote").classList.remove("hidden");
+  document.getElementById("folderImportUpdateNote").classList.add("hidden");
   document.getElementById("folderDeleteRow").classList.add("hidden");
   document.getElementById("folderMoveRow").classList.add("hidden");
   document.getElementById("folderCheckRow").classList.add("hidden");
@@ -6516,7 +6522,10 @@ function openFolderMenu(id){
   folderModalTargetId = id;
   document.getElementById("folderModalTitle").textContent = "Folder options";
   document.getElementById("folderModalName").value = folder.name;
-  document.getElementById("folderImportSection").classList.add("hidden");
+  document.getElementById("folderImportText").value = "";
+  document.getElementById("folderImportFile").value = "";
+  document.getElementById("folderImportNewNote").classList.add("hidden");
+  document.getElementById("folderImportUpdateNote").classList.remove("hidden");
   document.getElementById("folderDeleteRow").classList.remove("hidden");
   document.getElementById("folderMoveRow").classList.remove("hidden");
   document.getElementById("folderCheckRow").classList.remove("hidden");
@@ -6525,16 +6534,23 @@ function openFolderMenu(id){
 }
 function saveFolderModal(){
   let name = document.getElementById("folderModalName").value.trim();
+  const importText = document.getElementById("folderImportText").value.trim();
   if(folderModalTargetId){
     if(!name){ alert("Give the folder a name first."); return; }
+    let summary = "";
+    if(importText){
+      const imported = parseFolderImport(importText);
+      if(imported.error){ alert(imported.error); return; }
+      summary = updateFolderFromImport(folderModalTargetId, imported);
+    }
     const folder = folders.find(f => f.id === folderModalTargetId);
     if(folder) folder.name = name;
     saveFoldersObj(folders);
     closeAllModals();
     render();
+    if(summary) alert(summary);
     return;
   }
-  const importText = document.getElementById("folderImportText").value.trim();
   let imported = null;
   if(importText){
     imported = parseFolderImport(importText);
@@ -6602,6 +6618,57 @@ function parseFolderImport(text){
   lists.forEach((l, i) => { if(!l.title) l.title = "List " + (i + 1); });
   if(!lists.length) return {error: "None of those lists had any albums in them."};
   return {folder, lists};
+}
+/* Applies an import to an existing folder. A list matches by id, then by title (custom lists only,
+   preferring ones already in this folder). Its albums are replaced; progress is index-based, so each
+   entry is carried over to wherever the same artist+title now sits, albums that changed start
+   with a fresh entry (so they re-sync), and albums added in-app on top keep their entries too. */
+function updateFolderFromImport(folderId, imported){
+  const albumKey = al => (al.a + "|" + al.t).toLowerCase().trim();
+  const inFolder = l => getListFolder(l) === folderId;
+  const existingIds = new Set(getAllLists().map(l => l.id));
+  let updated = 0, added = 0, kept = 0, fresh = 0;
+  imported.lists.forEach((imp, n) => {
+    const wantId = imp.id ? slugify(imp.id) : "";
+    const wantTitle = imp.title.toLowerCase();
+    const candidates = customLists.slice().sort((a, b) => inFolder(b) - inFolder(a));
+    const target = (wantId && candidates.find(l => l.id === wantId))
+      || candidates.find(l => getListTitle(l).toLowerCase() === wantTitle || l.title.toLowerCase() === wantTitle);
+    if(!target){
+      let id = slugify(imp.id || imp.title);
+      if(existingIds.has(id)) id = id + "-" + Date.now() + "-" + n;
+      existingIds.add(id);
+      customLists.push({id, title: imp.title, albums: imp.albums});
+      ensureListMeta(id).folderId = folderId;
+      added++;
+      return;
+    }
+    const oldAlbums = target.albums;
+    const oldProg = getProgressFor(target.id);
+    const byKey = {};
+    oldAlbums.forEach((al, i) => { const k = albumKey(al); if(!(k in byKey)) byKey[k] = i; });
+    const newProg = {};
+    imp.albums.forEach((al, j) => {
+      const i = byKey[albumKey(al)];
+      if(i === undefined){ fresh++; return; }
+      if(oldProg[i]) newProg[j] = oldProg[i];
+      kept++;
+    });
+    // In-app added albums sit after the base albums, so their entries shift with the new length.
+    loadAddedAlbums(target.id).forEach((al, k) => {
+      const e = oldProg[oldAlbums.length + k];
+      if(e) newProg[imp.albums.length + k] = e;
+    });
+    target.albums = imp.albums;
+    saveProgressFor(target.id, newProg);
+    ensureListMeta(target.id).folderId = folderId;
+    updated++;
+  });
+  saveCustomLists(customLists);
+  saveListMeta(listMeta);
+  return "Updated " + updated + " list" + (updated === 1 ? "" : "s") + (added ? ", added " + added + " new" : "") +
+    ". Progress kept on " + kept + " unchanged album" + (kept === 1 ? "" : "s") + "; " + fresh +
+    " changed album" + (fresh === 1 ? "" : "s") + " will be picked up on the next sync.";
 }
 function loadFolderImportFile(file){
   if(!file) return;
