@@ -496,8 +496,8 @@
   .discover-card.album-link{cursor:pointer;}
   .discover-stamp{font-size:10.5px; color:var(--ink-dim); padding:12px 10px 0;}
   /* Pick an album (second view of the New tab): one big cover, like the Collection's. */
-  .pick-wrap{padding:4px 10px 28px;}
-  .pick-wrap .count-picker{margin-top:14px;}
+  .pick-wrap{padding:0 10px 28px;}
+  .pick-wrap .count-picker{margin-top:0;}
   .pick-sub{font-size:11px; color:var(--ink-dim); margin-top:10px; line-height:1.5; text-align:center;}
   .pick-wrap .review-vibe-opts{justify-content:center; gap:8px;}
   .pick-wrap .review-vibe-opt{width:46px; height:46px; padding:5px;}
@@ -511,8 +511,6 @@
   .pick-wrap .pick-scope{margin-top:10px;}
   .pick-wrap .pick-btn{margin-top:14px;}
   .pick-wrap .pick-btn:disabled{opacity:0.4; cursor:not-allowed;}
-  .pick-wrap #pickSpotifyBtn{margin-top:14px;}
-  .pick-wrap #pickSpotifyBtn:disabled{opacity:0.4;}
   .pick-flick{transition:none;}
   .pick-flick img{width:100%; height:100%; object-fit:cover; display:block; pointer-events:none;}
   .discover-links{
@@ -8766,7 +8764,7 @@ function pickPool(){
   return pickAlbumsIn(pickListsFor(pickListSource()), pickUnplayedOnly());
 }
 function pickFromLabel(){
-  if(pickPrefs.source === "rotation") return "Rotation";
+  if(pickPrefs.source === "rotation") return "Favs";
   return pickSourceName(pickListSource());
 }
 
@@ -8822,8 +8820,6 @@ async function pickShuffle(others, choice){
   if(info) info.innerHTML = "";
   const btn = document.getElementById("pickBtn");
   if(btn) btn.disabled = true;
-  const spotify = document.getElementById("pickSpotifyBtn");
-  if(spotify) spotify.disabled = true;
   stage.onclick = null;
 
   const withCover = others.filter(x => cachedCoverUrl(x.a, x.t));
@@ -8897,8 +8893,8 @@ function renderPicker(){
   const pool = pickPool();
   let html = '<div class="pick-wrap">' +
     '<div class="count-picker">' +
-      '<button class="count-btn' + (rotation ? ' active' : '') + '" onclick="setPickSource(\'rotation\')">Rotation</button>' +
-      '<button class="count-btn' + (!rotation ? ' active' : '') + '" onclick="setPickSource(\'list\')">List or folder</button>' +
+      '<button class="count-btn' + (rotation ? ' active' : '') + '" onclick="setPickSource(\'rotation\')">Favs</button>' +
+      '<button class="count-btn' + (!rotation ? ' active' : '') + '" onclick="setPickSource(\'list\')">Lists</button>' +
     '</div>';
 
   if(rotation){
@@ -8927,7 +8923,6 @@ function renderPicker(){
     '<div class="crate-stage pick-stage" id="pickStage" role="button" tabindex="0"' +
       (cur ? ' aria-label="Open in Spotify"' : '') + '></div>' +
     '<div class="crate-info" id="pickInfo"></div>' +
-    (cur ? '<button class="sync-btn secondary-btn" id="pickSpotifyBtn" onclick="openPickInSpotify()">Open in Spotify</button>' : '') +
     '</div>';
   content.innerHTML = html;
 
