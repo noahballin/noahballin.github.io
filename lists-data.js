@@ -1466,5 +1466,45 @@ const STARTER_FOLDERS = [
   }
 ];
 
-// Lists outside any folder, shown below the folders. None right now.
-const STARTER_LISTS = [];
+// Lists outside any folder, shown below the folders. `since` marks one added after the first
+// release, so people who already have the app get it too, once (see STARTER_VERSION in index.html).
+const STARTER_LISTS = [
+  {
+    id: "music-tree-essentials",
+    title: "Music Tree Essentials",
+    since: 2,
+    albums: [
+      {a:"Flatt & Scruggs", t:"Foggy Mountain Jamboree", y:"1957", g:"Bluegrass"},
+      {a:"Alison Krauss & Union Station", t:"New Favorite", y:"2001", g:"Bluegrass"},
+      {a:"Old & In the Way", t:"Old & In the Way", y:"1975", g:"Bluegrass"},
+      {a:"Beach House", t:"Teen Dream", y:"2010", g:"Dream Pop"},
+      {a:"Low", t:"Things We Lost in the Fire", y:"2001", g:"Slowcore"},
+      {a:"Duster", t:"Stratosphere", y:"1998", g:"Slowcore"},
+      {a:"Codeine", t:"Frigid Stars", y:"1990", g:"Slowcore"},
+      {a:"Sunny Day Real Estate", t:"Diary", y:"1994", g:"Emo"},
+      {a:"Jimmy Eat World", t:"Bleed American", y:"2001", g:"Emo / Pop Punk"},
+      {a:"blink-182", t:"Enema of the State", y:"1999", g:"Pop Punk"},
+      {a:"AJJ", t:"People Who Can Eat People Are the Luckiest People in the World", y:"2007", g:"Folk Punk"},
+      {a:"Bad Brains", t:"Bad Brains", y:"1982", g:"Hardcore Punk"},
+      {a:"Gorilla Biscuits", t:"Start Today", y:"1989", g:"Hardcore Punk"},
+      {a:"Fugazi", t:"Repeater", y:"1990", g:"Post-Hardcore"},
+      {a:"At the Drive-In", t:"Relationship of Command", y:"2000", g:"Post-Hardcore"},
+      {a:"Refused", t:"The Shape of Punk to Come", y:"1998", g:"Post-Hardcore"},
+      {a:"Genesis", t:"Selling England by the Pound", y:"1973", g:"Progressive Rock"},
+      {a:"Iron Maiden", t:"The Number of the Beast", y:"1982", g:"Heavy Metal"},
+      {a:"Deftones", t:"White Pony", y:"2000", g:"Alternative Metal"},
+      {a:"Slayer", t:"Reign in Blood", y:"1986", g:"Thrash Metal"},
+      {a:"Sleep", t:"Dopesmoker", y:"2003", g:"Stoner Doom Metal"},
+      {a:"Deafheaven", t:"Sunbather", y:"2013", g:"Blackgaze"},
+      {a:"Dave Brubeck Quartet", t:"Time Out", y:"1959", g:"Cool Jazz"},
+      {a:"Ella Fitzgerald & Louis Armstrong", t:"Ella and Louis", y:"1956", g:"Vocal Jazz"},
+      {a:"Thelonious Monk", t:"Brilliant Corners", y:"1957", g:"Hard Bop"},
+      {a:"Kamasi Washington", t:"The Epic", y:"2015", g:"Spiritual Jazz"},
+      {a:"Weather Report", t:"Heavy Weather", y:"1977", g:"Jazz Fusion"},
+      {a:"Thundercat", t:"Drunk", y:"2017", g:"Jazz Fusion / Funk"},
+      {a:"Brian Eno", t:"Ambient 1: Music for Airports", y:"1978", g:"Ambient"},
+      {a:"Ladysmith Black Mambazo", t:"Shaka Zulu", y:"1987", g:"Isicathamiya"},
+      {a:"Miriam Makeba", t:"Pata Pata", y:"1967", g:"Marabi / Folk"}
+    ]
+  }
+];

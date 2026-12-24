@@ -512,6 +512,76 @@
   .pick-wrap .pick-btn{margin-top:14px;}
   .pick-wrap .pick-btn:disabled{opacity:0.4; cursor:not-allowed;}
   .pick-flick{transition:none;}
+
+  /* Music tree. The map fills the space between the header and the tab bar; a node's page scrolls. */
+  .tree-map{position:relative; margin:-14px -14px -20px; overflow:hidden; background:var(--bg);}
+  .tree-map canvas{display:block; width:100%; height:100%; touch-action:none; cursor:grab; outline:none;}
+  .tree-map canvas:active{cursor:grabbing;}
+  .tree-map canvas:focus-visible{outline:2px solid var(--gold-dim); outline-offset:-3px;}
+  .tree-bar{position:absolute; left:10px; right:10px; top:10px; display:flex; gap:8px; pointer-events:none;}
+  .tree-bar > *{pointer-events:auto;}
+  .tree-bar select, .tree-btn{
+    min-height:40px; padding:0 13px; border-radius:20px; border:1px solid var(--line); background:var(--card);
+    color:var(--ink); font-family:var(--font-body); font-size:12px; cursor:pointer;
+  }
+  .tree-bar select{flex:1; min-width:0; max-width:260px; appearance:none; -webkit-appearance:none; font-size:16px;}
+  .tree-bar .tree-btn{margin-left:auto; flex:none;}
+  .tree-btn:active{border-color:var(--gold-dim);}
+  .tree-zoom{position:absolute; right:10px; bottom:12px; display:flex; flex-direction:column; gap:8px;}
+  .tree-zoom .tree-btn{width:42px; padding:0; font-size:19px; line-height:1;}
+  .tree-zoom .tree-btn.small{font-size:11px;}
+  .tree-key{
+    position:absolute; left:10px; bottom:12px; max-width:calc(100% - 74px); padding:8px 11px; border-radius:10px;
+    background:var(--card); border:1px solid var(--line); font-size:11px; line-height:1.55; color:var(--ink-dim); pointer-events:none;
+  }
+  .tree-key b{color:var(--ink); font-weight:600;}
+  .tree-key .k{display:inline-flex; align-items:center; gap:5px; margin-right:10px; white-space:nowrap;}
+  .tree-key svg{width:12px; height:12px; flex:none;}
+
+  .tree-node{max-width:560px; margin:0 auto; --tc:hsl(var(--th) 62% 62%);}
+  .tree-node-top{display:flex; align-items:center; justify-content:space-between; gap:10px;}
+  .tree-region{font-size:12px; color:var(--tc); text-align:right;}
+  .tree-stage{position:relative; margin-top:12px; display:flex; flex-direction:column; gap:30px;}
+  .tree-stage > svg{position:absolute; inset:0; width:100%; height:100%; pointer-events:none; overflow:visible;}
+  .tree-links{position:relative; display:grid; grid-template-columns:repeat(var(--n,3),minmax(0,1fr)); gap:8px;}
+  .tree-link{
+    min-height:58px; padding:8px 7px; border-radius:12px; border:1px solid var(--line); background:var(--card); color:var(--ink);
+    font-family:var(--font-body); font-size:12px; line-height:1.3; cursor:pointer; text-align:center; overflow-wrap:anywhere;
+    display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px;
+  }
+  .tree-link small{font-size:10.5px; color:var(--ink-dim);}
+  .tree-link.is-done, .tree-link.is-part{border-color:var(--tc);}
+  .tree-link.is-done small, .tree-link.is-part small{color:var(--tc);}
+  .tree-link.is-open{border-color:var(--ink-dim);}
+  .tree-link.is-locked{border-style:dashed; color:var(--ink-dim);}
+  .tree-link:active{background:var(--card-hi);}
+  .tree-focus{position:relative; display:flex; justify-content:center; align-items:center; gap:12px;}
+  .tree-big{position:relative; width:min(55vw,280px); aspect-ratio:1; flex:none; padding:0; border:none; background:none; cursor:pointer;}
+  .tree-side{display:flex; flex-direction:column; gap:10px;}
+  .tree-small{position:relative; width:min(17vw,82px); aspect-ratio:1; padding:0; border:none; background:none; cursor:pointer;}
+  .tree-small .crate-face-text{padding:6%; font-size:9px; gap:2px;}
+  .tree-small .crate-face-text b{font-size:9.5px;}
+  .tree-small .crate-face{box-shadow:0 2px 8px rgba(0,0,0,0.4);}
+  .tree-tick{
+    position:absolute; right:-6px; top:-6px; width:22px; height:22px; border-radius:50%; background:var(--tc); color:#15120E;
+    display:flex; align-items:center; justify-content:center; font-size:13px; font-weight:700; z-index:2;
+  }
+  .tree-big .tree-tick{width:30px; height:30px; font-size:17px;}
+  .tree-lock{
+    width:min(62vw,240px); aspect-ratio:1; border-radius:12px; border:1px dashed var(--ink-dim); background:var(--bg);
+    display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px; padding:16px; text-align:center;
+    font-family:var(--font-display); font-size:19px;
+  }
+  .tree-lock small{font-family:var(--font-body); font-size:12px; color:var(--ink-dim);}
+  .tree-info{text-align:center; margin-top:16px;}
+  .tree-info > p{margin-top:14px;}
+  .tree-info h2{font-family:var(--font-display); font-size:20px; margin:0 0 4px; font-weight:600;}
+  .tree-info p{margin:6px auto 0; font-size:13px; line-height:1.5; color:var(--ink-dim); max-width:44ch;}
+  .tree-album{ font-size:15px; line-height:1.35;}
+  .tree-album b{font-family:var(--font-display); font-weight:600;}
+  .tree-actions{display:flex; justify-content:center; flex-wrap:wrap; gap:8px; margin-top:14px;}
+  .tree-actions .sync-btn{width:auto; min-height:42px; margin:0; padding:0 20px;}
+  .tree-title{text-align:center; font-family:var(--font-display); font-size:20px; margin:14px 0 0; font-weight:600;}
   .pick-flick img{width:100%; height:100%; object-fit:cover; display:block; pointer-events:none;}
   .discover-links{
     display:grid; grid-template-columns:repeat(auto-fill, minmax(98px, 1fr));
@@ -1223,6 +1293,7 @@
 
 <script src="lists-data.js"></script>
 <script src="genre-data.js"></script>
+<script src="music-tree.js"></script>
 <script>
 
 /* ---------- ALBUM REVIEWS ---------- */
@@ -3788,12 +3859,15 @@ let listMeta = loadListMeta();
 
 /* Copies the starter lists (lists-data.js) into the user's own lists, once. Someone with no lists
    or folders of their own gets all of them. Anyone else only gets "music-list", which was built in
-   before starter lists existed: it keeps its id, so its progress, name and folder carry over. */
+   before starter lists existed: it keeps its id, so its progress, name and folder carry over.
+   Lists marked `since` came later, and are added once for people who already had the app. */
 const STARTER_FLAG = "ll_starter_lists";
+const STARTER_VERSION = 2;   // raise this when lists-data.js gains a list with a higher `since`
 (function seedStarterLists(){
-  if(localStorage.getItem(STARTER_FLAG) !== null) return;
+  const had = parseInt(localStorage.getItem(STARTER_FLAG), 10) || 0;   // 0: never ran
+  if(had >= STARTER_VERSION) return;
   if(typeof STARTER_LISTS === "undefined" || typeof STARTER_FOLDERS === "undefined") return;   // older lists-data.js still cached
-  const isNew = !customLists.length && !folders.length;
+  const isNew = !had && !customLists.length && !folders.length;
   const taken = new Set(BUILTIN_LISTS.concat(customLists).map(l => l.id));
   const newLists = customLists.slice(), newFolders = folders.slice();
   const newMeta = Object.assign({}, listMeta);
@@ -3811,12 +3885,15 @@ const STARTER_FLAG = "ll_starter_lists";
     });
   }
   if(isNew) STARTER_LISTS.forEach(l => add(l, null));
-  else STARTER_FOLDERS.forEach(f => f.lists.forEach(l => { if(l.id === "music-list") add(l, null); }));
+  else{
+    if(!had) STARTER_FOLDERS.forEach(f => f.lists.forEach(l => { if(l.id === "music-list") add(l, null); }));
+    STARTER_LISTS.forEach(l => { if((l.since || 1) > Math.max(had, 1)) add(l, null); });
+  }
   if(!saveListMeta(newMeta) || !saveCustomLists(newLists) || !saveFoldersObj(newFolders)) return;
   customLists = newLists;
   folders = newFolders;
   listMeta = newMeta;
-  saveUserData(STARTER_FLAG, "1");
+  saveUserData(STARTER_FLAG, String(STARTER_VERSION));
 })();
 
 function escapeHtml(s){
@@ -4021,7 +4098,7 @@ let reviewsInitialized = false;
 // back to it" album, however many of each there are (not 5× for the category as a whole).
 const PICK_ROTATION_LEVELS = {"In rotation": 5, "Will come back to it": 1};
 const PICK_RECENT_MAX = 25;
-let newView = localStorage.getItem("ll_new_view") === "releases" ? "releases" : "pick";
+let newView = ["releases", "tree"].includes(localStorage.getItem("ll_new_view")) ? localStorage.getItem("ll_new_view") : "pick";
 
 function loadPickJson(key, fallback){
   try{ const v = JSON.parse(localStorage.getItem(key)); return v == null ? fallback : v; }
@@ -8827,6 +8904,7 @@ function renderDiscoverResultsArea(){
   if(section !== "discover") return;
   renderNewTabs();
   if(newView === "pick"){ renderPicker(); return; }
+  if(newView === "tree"){ renderTree(); return; }
   if(!discoverResults) discoverResults = loadDiscoverResults();
   updateDiscoverHeader();
   const content = document.getElementById("content");
@@ -8902,10 +8980,9 @@ function setNewView(v){
   renderDiscoverResultsArea();
 }
 function renderNewTabs(){
-  const pick = newView === "pick";
-  document.getElementById("discoverTitle").textContent = pick ? "Random" : "New Releases";
-  document.getElementById("discoverReleaseControls").classList.toggle("hidden", pick);
-  document.getElementById("newTabs").innerHTML = [["pick", "Random"], ["releases", "New releases"]].map(([id, label]) =>
+  document.getElementById("discoverTitle").textContent = {pick: "Random", releases: "New Releases", tree: "Music Tree"}[newView];
+  document.getElementById("discoverReleaseControls").classList.toggle("hidden", newView !== "releases");
+  document.getElementById("newTabs").innerHTML = [["pick", "Random"], ["releases", "New releases"], ["tree", "Music tree"]].map(([id, label]) =>
     '<button role="tab" aria-selected="' + (id === newView) + '" class="stats-tab' + (id === newView ? ' active' : '') +
       '" onclick="setNewView(\'' + id + '\')">' + label + '</button>').join("");
 }
@@ -9154,6 +9231,496 @@ function renderPicker(){
   }else{
     stage.innerHTML = '<div class="crate-face"><span class="crate-face-text">Nothing picked yet</span></div>';
   }
+}
+
+/* ---------- MUSIC TREE (the New tab's third view) ----------
+   A map of nodes from music-tree.js, which explains the data and the rules. Progress isn't stored
+   anywhere: it's worked out from your reviews each time, so a review made anywhere counts, and so
+   do ones from before the tree existed. Two views: the map (a canvas you pan and zoom) and one
+   node, with its albums in the middle and lines to everything it connects to. */
+let treeIndex = null;      // {nodes, byId, adj, regions} built once
+let treeFocus = null;      // id of the node being shown, or null for the map
+let treePick = 0;          // which of its albums is the big one
+let treeCam = null;        // {x, y, s}: map point at the canvas centre, and scale
+let treeStop = null;       // removes the map's window listeners
+
+function treeData(){
+  if(treeIndex) return treeIndex;
+  if(typeof TREE_NODES === "undefined") return null;
+  const nodes = TREE_NODES, byId = {}, adj = {}, regions = {};
+  TREE_REGIONS.forEach(r => { regions[r.id] = r; });
+  nodes.forEach(n => { byId[n.id] = n; adj[n.id] = []; });
+  // Parent first, then everything else in file order: a core opens its connections in this order.
+  nodes.forEach(n => (n.to || []).forEach(t => {
+    if(!byId[t] || t === n.id || adj[n.id].includes(t)) return;
+    adj[n.id].push(t);
+    adj[t].push(n.id);
+  }));
+  nodes.forEach(n => { const p = (n.to || [])[0]; if(byId[p]) adj[n.id] = [p].concat(adj[n.id].filter(x => x !== p)); });
+  nodes.forEach(n => { if(typeof n.x !== "number" || typeof n.y !== "number") treePlace(n, nodes, byId[(n.to || [])[0]]); });
+  return treeIndex = {nodes, byId, adj, regions};
+}
+// A spot for a node with no position: the nearest free one around its parent.
+function treePlace(n, nodes, parent){
+  const at = parent && typeof parent.x === "number" ? parent : {x: 0, y: 0};
+  const placed = nodes.filter(o => o !== n && typeof o.x === "number");
+  for(let r = 135; ; r += 45){
+    for(let i = 0; i < 24; i++){
+      const x = Math.round(at.x + Math.cos(i * Math.PI / 12) * r), y = Math.round(at.y + Math.sin(i * Math.PI / 12) * r);
+      if(placed.every(o => Math.hypot(o.x - x, o.y - y) >= 118)){ n.x = x; n.y = y; return; }
+    }
+  }
+}
+
+/* --- progress --- */
+// Reviews carry Spotify's or Last.fm's spelling and lists have their own, so titles are compared
+// without edition notes or punctuation, and artists only have to share a name ("Elis Regina" is
+// enough for "Elis Regina & Antônio Carlos Jobim").
+function treeTitleKey(t){
+  const s = String(t || "").replace(/\s*[\(\[][^)\]]*\b(remaster(ed)?|edition|version|deluxe|anniversary|soundtrack|recording|expanded|mono|stereo)\b[^)\]]*[\)\]]/gi, "")
+    .replace(/\s+-\s+[^-]*\bremaster(ed)?\b.*$/i, "");
+  return normName(s) || normName(t) || String(t || "").trim();
+}
+function treeArtistWords(a){
+  return String(a || "").toLowerCase().normalize("NFD").replace(/\p{M}/gu, "").split(/[^\p{L}\p{N}]+/u)
+    .filter(w => w && !["the", "and", "of", "his", "her", "featuring", "feat", "various", "artists"].includes(w));
+}
+function treeSameArtist(a, b){
+  const x = normName(a), y = normName(b);
+  if(x === y) return true;
+  const p = treeArtistWords(a), q = treeArtistWords(b);
+  const short = p.length <= q.length ? p : q, long = short === p ? q : p;
+  return short.length > 0 && short.every(w => long.includes(w));
+}
+// {state: {id: {heard: [review or null per album], n, open}}, ...totals}
+function treeProgress(){
+  const T = treeData(), byTitle = {};
+  Object.values(loadReviews()).forEach(r => {
+    if(!r || !r.title) return;
+    const k = treeTitleKey(r.title);
+    (byTitle[k] = byTitle[k] || []).push(r);
+  });
+  const state = {};
+  let albums = 0, heardAlbums = 0;
+  T.nodes.forEach(n => {
+    const heard = n.al.map(al => (byTitle[treeTitleKey(al[1])] || []).find(r => treeSameArtist(r.artist, al[0])) || null);
+    const count = heard.filter(Boolean).length;
+    state[n.id] = {heard, n: count, open: n.k === "entry" || count > 0};
+    albums += n.al.length;
+    heardAlbums += count;
+  });
+  T.nodes.forEach(n => {
+    if(!state[n.id].n || n.k === "christian") return;   // an offshoot is an extra: it never opens the main path
+    treeOpens(T, state, n).forEach(id => { state[id].open = true; });
+  });
+  return {state, albums, heardAlbums,
+    done: T.nodes.filter(n => state[n.id].n).length,
+    open: T.nodes.filter(n => state[n.id].open && !state[n.id].n).length};
+}
+// The ids this node has opened so far. Normal nodes open everything with one review; a core opens
+// its parent and any christian offshoot with the first, and shares the rest out over all of its albums.
+function treeOpens(T, state, n){
+  const heard = state[n.id].n, all = T.adj[n.id];
+  if(!heard) return [];
+  if(n.k !== "core") return all;
+  const parent = (n.to || [])[0];
+  const free = all.filter(id => id === parent || T.byId[id].k === "christian");
+  const gated = all.filter(id => !free.includes(id));
+  return free.concat(gated.slice(0, Math.ceil(gated.length * heard / n.al.length)));
+}
+function treeStatus(n, s){
+  if(!s.n) return s.open ? "open" : "locked";
+  return n.k === "core" && s.n < n.al.length ? "part" : "done";
+}
+
+/* --- views --- */
+function renderTree(){
+  if(treeStop){ treeStop(); treeStop = null; }
+  const T = treeData(), content = document.getElementById("content");
+  if(!T){ content.innerHTML = '<div class="empty-hint">The tree didn\'t load. Reload the page to try again.</div>'; return; }
+  if(treeFocus && T.byId[treeFocus]) renderTreeNode(T); else renderTreeMap(T);
+}
+function openTreeNode(id){
+  const T = treeData(), n = T && T.byId[id];
+  if(!n) return;
+  const heard = treeProgress().state[id].heard;
+  treeFocus = id;
+  treePick = Math.max(0, heard.findIndex(r => !r));   // the first one you haven't logged
+  renderTree();
+  window.scrollTo(0, 0);
+}
+function closeTreeNode(){
+  const n = treeData().byId[treeFocus];
+  treeFocus = null;
+  if(n) treeCam = {x: n.x, y: n.y, s: Math.max(treeCam ? treeCam.s : 0, 0.6)};
+  renderTree();
+  window.scrollTo(0, 0);
+}
+
+function renderTreeNode(T){
+  const n = T.byId[treeFocus], P = treeProgress(), s = P.state[n.id], region = T.regions[n.r];
+  const locked = !s.open;
+  const links = T.adj[n.id].map(id => T.byId[id]).sort((a, b) => a.y - b.y);
+  // Neighbours sit above or below as they do on the map, evened out so neither row gets crowded.
+  let up = links.filter(m => m.y < n.y), down = links.filter(m => m.y >= n.y);
+  while(up.length > 3 || (up.length > 1 && !down.length)) down.unshift(up.pop());
+  while(down.length > 3 || (down.length > 1 && !up.length)) up.push(down.shift());
+  const byX = (a, b) => a.x - b.x;
+  const label = {done: "Reviewed", part: "Started", open: "Open", locked: "Locked"};
+  const linkRow = row => !row.length ? '' : '<div class="tree-links" style="--n:' + row.length + '">' + row.sort(byX).map(m => {
+    const st = treeStatus(m, P.state[m.id]);
+    const kind = m.k === "core" ? "Core · " : m.k === "christian" ? "✝ Offshoot · " : "";
+    return '<button class="tree-link is-' + st + '" data-id="' + m.id + '" style="--tc:hsl(' + T.regions[m.r].hue + ' 62% 62%)" onclick="openTreeNode(\'' + m.id + '\')">' +
+      escapeHtml(m.n) + '<small>' + kind + label[st] + (m.r !== n.r ? '<br>' + escapeHtml(T.regions[m.r].name) : '') + '</small></button>';
+  }).join("") + '</div>';
+
+  if(treePick >= n.al.length) treePick = 0;
+  const al = n.al[treePick], review = s.heard[treePick];
+  let focus, info;
+  if(locked){
+    focus = '<div class="tree-focus"><div class="tree-lock" id="treeBig">' + escapeHtml(n.n) + '<small>Locked</small></div></div>';
+    const from = links.filter(m => m.k !== "christian" && P.state[m.id].open);
+    info = '<p>' + (from.length
+      ? 'Review ' + (from.some(m => m.k === "core" && P.state[m.id].n) ? 'more of ' : 'an album in ') + from.map(m => escapeHtml(m.n)).join(' or ') + ' to open this.'
+      : 'Work your way here through one of the nodes it connects to.') + '</p>';
+  }else{
+    const tick = i => s.heard[i] ? '<span class="tree-tick" aria-label="Reviewed">✓</span>' : '';
+    focus = '<div class="tree-focus"><button class="tree-big" id="treeBig" aria-label="Open in Spotify">' + tick(treePick) + '</button>' +
+      (n.al.length > 1 ? '<div class="tree-side">' + n.al.map((a, i) => i === treePick ? '' :
+        '<button class="tree-small" data-i="' + i + '" aria-label="' + escapeHtml(a[0] + " – " + a[1]) + '">' + tick(i) + '</button>').join("") + '</div>' : '') + '</div>';
+    let note = "";
+    if(n.k === "core"){
+      const gated = T.adj[n.id].filter(id => id !== (n.to || [])[0] && T.byId[id].k !== "christian").length;
+      const opened = Math.ceil(gated * s.n / n.al.length);
+      note = '<b style="color:var(--ink)">' + s.n + ' of ' + n.al.length + ' core albums reviewed.</b> ' + (s.n === n.al.length ? 'Every branch here is open.'
+        : 'Each one opens more branches (' + opened + ' of ' + gated + ' so far). All ' + n.al.length + ' open everything.');
+    }else if(n.k === "christian") note = 'An optional offshoot of ' + escapeHtml(links.length ? links[0].n : region.name) + '.' + (s.n ? '' : ' It won\'t hold anything else up.');
+    else note = s.n ? s.n + ' of ' + n.al.length + ' reviewed. This node is complete.'
+      : n.al.length > 1 ? 'Review any one of these to complete the node.' : 'Review it to complete the node.';
+    info = '<div class="tree-album">' + escapeHtml(al[0]) + ' – <b>' + escapeHtml(al[1]) + '</b>' + (al[2] ? ' (' + escapeHtml(al[2]) + ')' : '') + '</div>' +
+      (review ? '<div class="crate-meta"><span class="rating-icons">' + ratingIconHtml("rotation", review.rotation) + ratingIconHtml("distinctiveness", review.distinctiveness) +
+        ratingIconHtml("pull", review.pull) + '</span></div>' : '') +
+      '<div class="tree-actions"><button class="sync-btn" id="treeReview">' + (review ? 'Edit review' : 'Review it') + '</button>' +
+      '<button class="tree-btn" id="treeSpotify">Open in Spotify</button></div><p>' + note + '</p>';
+  }
+
+  const content = document.getElementById("content");
+  content.innerHTML = '<div class="tree-node" style="--th:' + region.hue + '">' +
+    '<div class="tree-node-top"><button class="tree-btn" onclick="closeTreeNode()">Back to map</button><span class="tree-region">' + escapeHtml(region.name) +
+      (n.k === "core" ? '<br>Genre core' : n.k === "entry" ? '<br>Way in' : n.k === "christian" ? '<br>✝ Offshoot' : '') + '</span></div>' +
+    (locked ? '' : '<h2 class="tree-title">' + escapeHtml(n.n) + '</h2>') +
+    '<div class="tree-stage" id="treeStage"><svg aria-hidden="true"></svg>' + linkRow(up) + focus + linkRow(down) + '</div>' +
+    '<div class="tree-info">' + info + '</div></div>';
+
+  if(!locked){
+    const big = document.getElementById("treeBig");
+    big.prepend(crateFaceEl({artist: al[0], title: al[1]}));
+    const play = () => openSpotifyAlbum(al[0], al[1]);
+    big.onclick = play;
+    document.getElementById("treeSpotify").onclick = play;
+    document.getElementById("treeReview").onclick = () => review
+      ? openReviewModal(review.artist, review.title, al[2])
+      : openReviewModal(al[0], al[1], (al[2].match(/^\d{4}$/) || [""])[0], (al[3] || "").split(/\s*\/\s*/).filter(Boolean).slice(0, 2));
+    content.querySelectorAll(".tree-small").forEach(b => {
+      const a = n.al[+b.dataset.i];
+      b.prepend(crateFaceEl({artist: a[0], title: a[1]}));
+      b.onclick = () => { treePick = +b.dataset.i; renderTree(); };
+    });
+    hydrateMissingCovers(n.al.filter(a => !cachedCoverUrl(a[0], a[1])).map(a => ({artist: a[0], title: a[1]})));
+  }
+  const lines = () => drawTreeLinks(T, P, n);
+  lines();
+  requestAnimationFrame(lines);   // again once fonts and covers have settled the layout
+  window.addEventListener("resize", lines);
+  treeStop = () => window.removeEventListener("resize", lines);
+}
+function drawTreeLinks(T, P, n){
+  const stage = document.getElementById("treeStage"), big = document.getElementById("treeBig");
+  if(!stage || !big) return;
+  const o = stage.getBoundingClientRect(), b = big.getBoundingClientRect();
+  const cx = b.left + b.width / 2 - o.left, top = b.top - o.top, bottom = b.bottom - o.top;
+  const opened = new Set(treeOpens(T, P.state, n));
+  stage.querySelector("svg").innerHTML = Array.from(stage.querySelectorAll(".tree-link")).map(el => {
+    const r = el.getBoundingClientRect(), x = r.left + r.width / 2 - o.left, m = T.byId[el.dataset.id];
+    const above = r.top < b.top;
+    const y1 = above ? r.bottom - o.top : r.top - o.top, y2 = above ? top : bottom;
+    const end = cx + Math.max(-b.width / 2 + 16, Math.min(b.width / 2 - 16, (x - cx) * 0.6)), mid = (y1 + y2) / 2;
+    const lit = opened.has(m.id) || treeOpens(T, P.state, m).includes(n.id);
+    return '<path d="M' + x + ' ' + y1 + 'C' + x + ' ' + mid + ' ' + end + ' ' + mid + ' ' + end + ' ' + y2 + '" fill="none" stroke-width="' + (lit ? 3 : 2) +
+      '" stroke="' + (lit ? 'hsl(' + T.regions[m.r].hue + ' 62% 62%)' : 'var(--ink-dim)') + '"' + (lit ? '' : ' stroke-dasharray="4 5"') + '/>';
+  }).join("");
+}
+
+/* --- map --- */
+function renderTreeMap(T){
+  const P = treeProgress(), content = document.getElementById("content");
+  const swatch = (inner) => '<svg viewBox="0 0 12 12">' + inner + '</svg>';
+  content.innerHTML = '<div class="tree-map" id="treeMap"><canvas tabindex="0" aria-label="Map of the music tree. Drag to move, pinch or scroll to zoom, tap a node to open it. The Jump to menu lists every open node."></canvas>' +
+    '<div class="tree-bar"><select id="treeJump" aria-label="Jump to a genre"><option value="">Jump to…</option><optgroup label="Genres">' +
+      TREE_REGIONS.map(r => '<option value="r:' + r.id + '">' + escapeHtml(r.name) + '</option>').join("") + '</optgroup><optgroup label="Open nodes">' +
+      T.nodes.filter(n => P.state[n.id].open && !P.state[n.id].n).map(n => '<option value="n:' + n.id + '">' + escapeHtml(n.n) + '</option>').join("") +
+      '</optgroup></select><button class="tree-btn" onclick="exportTreeProgress(this)">Export progress</button></div>' +
+    '<div class="tree-key"><b>' + P.heardAlbums + '</b> of ' + P.albums + ' albums · <b>' + P.done + '</b> of ' + T.nodes.length + ' nodes · <b>' + P.open + '</b> open<br>' +
+      '<span class="k">' + swatch('<circle cx="6" cy="6" r="5.5" fill="var(--gold-dim)"/>') + 'Reviewed</span>' +
+      '<span class="k">' + swatch('<circle cx="6" cy="6" r="4.6" fill="none" stroke="var(--ink)" stroke-width="1.6"/>') + 'Open</span>' +
+      '<span class="k">' + swatch('<circle cx="6" cy="6" r="2.6" fill="var(--ink-dim)"/>') + 'Locked</span>' +
+      '<span class="k">' + swatch('<path d="M6 .6 10.8 3.3V8.7L6 11.4 1.2 8.7V3.3Z" fill="none" stroke="var(--ink)" stroke-width="1.4"/>') + 'Core</span>' +
+      '<span class="k">' + swatch('<path d="M6 .8V11.2M2.8 4H9.2" stroke="var(--ink)" stroke-width="1.6"/>') + 'Christian offshoot</span></div>' +
+    '<div class="tree-zoom"><button class="tree-btn" data-z="1.6" aria-label="Zoom in">+</button><button class="tree-btn" data-z="0.625" aria-label="Zoom out">−</button>' +
+      '<button class="tree-btn small" data-z="0" aria-label="Show the whole map">All</button></div></div>';
+  const box = document.getElementById("treeMap"), cv = box.querySelector("canvas"), g = cv.getContext("2d");
+  const css = getComputedStyle(document.documentElement), v = k => css.getPropertyValue(k).trim();
+  const col = {bg: v("--bg"), ink: v("--ink"), dim: v("--ink-dim"), line: v("--line"), card: v("--card")};
+  const body = v("--font-body"), display = v("--font-display");
+  let W = 0, H = 0, raf = 0;
+  const xs = T.nodes.map(n => n.x), ys = T.nodes.map(n => n.y);
+  const area = {x0: Math.min(...xs) - 90, x1: Math.max(...xs) + 90, y0: Math.min(...ys) - 90, y1: Math.max(...ys) + 110};
+  const regionBox = {};
+  T.nodes.forEach(n => {
+    const b = regionBox[n.r] = regionBox[n.r] || {x0: 1e9, x1: -1e9, y0: 1e9, y1: -1e9, sx: 0, sy: 0, c: 0, done: 0};
+    b.x0 = Math.min(b.x0, n.x); b.x1 = Math.max(b.x1, n.x); b.y0 = Math.min(b.y0, n.y); b.y1 = Math.max(b.y1, n.y);
+    b.sx += n.x; b.sy += n.y; b.c++;
+    if(P.state[n.id].n) b.done++;
+  });
+  const fit = b => {   // leaves room for the bar on top and the key below
+    const h = H - 150;
+    const s = Math.min((W - 20) / (b.x1 - b.x0), h / (b.y1 - b.y0));
+    return {x: (b.x0 + b.x1) / 2, y: (b.y0 + b.y1) / 2 + 12 / s, s: Math.min(s, 1.1)};
+  };
+  const minS = () => fit(area).s * 0.8;
+  const clamp = () => {
+    treeCam.s = Math.max(minS(), Math.min(2.2, treeCam.s));
+    treeCam.x = Math.max(area.x0, Math.min(area.x1, treeCam.x));
+    treeCam.y = Math.max(area.y0, Math.min(area.y1, treeCam.y));
+  };
+  const size = () => {
+    const top = box.getBoundingClientRect().top + window.scrollY;
+    const bar = document.querySelector(".tab-bar");
+    H = Math.max(340, window.innerHeight - top - (bar ? bar.offsetHeight : 0));
+    box.style.height = H + "px";
+    W = box.clientWidth;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+    if(!treeCam) treeCam = fit(area);
+    clamp();
+    draw();
+  };
+  const hsl = (n, l, a) => "hsla(" + T.regions[n.r].hue + ",62%," + l + "%," + (a === undefined ? 1 : a) + ")";
+  const radius = n => n.k === "core" ? 25 : n.k === "entry" ? 21 : n.k === "christian" ? 13 : 16;
+  const shape = (n, x, y, r) => {
+    g.beginPath();
+    if(n.k === "core"){ for(let i = 0; i < 6; i++) g.lineTo(x + r * Math.sin(i * Math.PI / 3), y - r * Math.cos(i * Math.PI / 3)); g.closePath(); }
+    else if(n.k === "christian"){ g.moveTo(x, y - r * 1.2); g.lineTo(x + r * 1.2, y); g.lineTo(x, y + r * 1.2); g.lineTo(x - r * 1.2, y); g.closePath(); }
+    else g.arc(x, y, r, 0, Math.PI * 2);
+  };
+  const names = {};
+  const wrap = n => names[n.id] || (names[n.id] = (() => {
+    const out = [""];
+    n.n.split(" ").forEach(w => { const i = out.length - 1; if(out[i] && (out[i] + " " + w).length > 15) out.push(w); else out[i] = (out[i] + " " + w).trim(); });
+    return out;
+  })());
+  function draw(){
+    raf = 0;
+    if(!document.body.contains(cv)) return;
+    const dpr = cv.width / W, s = treeCam.s, X = x => (x - treeCam.x) * s + W / 2, Y = y => (y - treeCam.y) * s + H / 2;
+    g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    g.fillStyle = col.bg; g.fillRect(0, 0, W, H);
+    g.lineCap = "round";
+    T.nodes.forEach(n => (n.to || []).forEach(t => {
+      const m = T.byId[t]; if(!m) return;
+      const x1 = X(n.x), y1 = Y(n.y), x2 = X(m.x), y2 = Y(m.y);
+      if(Math.max(x1, x2) < 0 || Math.min(x1, x2) > W || Math.max(y1, y2) < 0 || Math.min(y1, y2) > H) return;
+      const a = P.state[n.id], b = P.state[m.id], both = a.n && b.n, near = (a.n || b.n) && a.open && b.open;
+      const bridge = n.r !== m.r;   // quieter, so the genres stay readable underneath
+      g.strokeStyle = hsl(n, bridge ? 50 : 60, both ? (bridge ? 0.42 : 0.95) : near ? (bridge ? 0.28 : 0.5) : bridge ? 0.15 : 0.28);
+      g.lineWidth = Math.max(both ? 1.4 : 0.7, (both && !bridge ? 5 : near ? 3 : 2) * s);
+      g.setLineDash(bridge && !both ? [Math.max(3, 9 * s), Math.max(3, 9 * s)] : []);
+      g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.stroke();
+    }));
+    g.setLineDash([]);
+    g.textAlign = "center";
+    const far = s < 0.42;
+    T.nodes.forEach(n => {
+      const x = X(n.x), y = Y(n.y);
+      if(x < -70 || x > W + 70 || y < -60 || y > H + 60) return;
+      const st = P.state[n.id], status = treeStatus(n, st);
+      const r = Math.max(status === "locked" ? 1.3 : n.k === "core" ? 3.6 : 2.4, radius(n) * s * (status === "locked" ? 0.62 : 1));
+      shape(n, x, y, r);
+      if(status === "done"){ g.fillStyle = hsl(n, 62); g.fill(); }
+      else if(status === "locked"){ g.fillStyle = hsl(n, 34); g.fill(); }
+      else{
+        g.fillStyle = status === "part" ? hsl(n, 34) : col.card; g.fill();
+        g.strokeStyle = status === "part" ? hsl(n, 62) : col.ink; g.lineWidth = Math.max(1.1, 3 * s); g.stroke();
+      }
+      if(status === "part" && s > 0.3){   // one pip per core album, filled as they're reviewed
+        n.al.forEach((_, i) => {
+          g.beginPath(); g.arc(x + (i - (n.al.length - 1) / 2) * 10 * s, y, 3.6 * s, 0, 7);
+          g.fillStyle = st.heard[i] ? col.ink : "rgba(0,0,0,0.45)"; g.fill();
+        });
+      }
+      if(n.k === "christian" && s > 0.3){
+        g.strokeStyle = status === "done" ? "#15120E" : col.ink; g.lineWidth = 2 * s;
+        g.beginPath(); g.moveTo(x, y - 7 * s); g.lineTo(x, y + 7 * s); g.moveTo(x - 4.4 * s, y - 2.6 * s); g.lineTo(x + 4.4 * s, y - 2.6 * s); g.stroke();
+      }
+      if(far) return;
+      const px = Math.max(9.5, Math.min(14, 13 * s + 1));
+      g.font = (n.k === "core" || n.k === "entry" ? "600 " : "") + px + "px " + body;
+      const lines = wrap(n);
+      lines.forEach((t, i) => {
+        const ty = y + radius(n) * s + px * 1.15 * (i + 1);
+        g.lineWidth = 3.5; g.lineJoin = "round"; g.strokeStyle = col.bg; g.strokeText(t, x, ty);
+        g.fillStyle = status === "locked" ? col.dim : col.ink; g.fillText(t, x, ty);
+      });
+    });
+    if(far) TREE_REGIONS.forEach(r => {
+      const b = regionBox[r.id]; if(!b) return;
+      const x = X(b.sx / b.c), y = Y(b.sy / b.c), px = Math.max(10.5, Math.min(22, 60 * s + 5));
+      const words = r.name.split(" & ").map((w, i, a) => i < a.length - 1 ? w + " &" : w);
+      const lines = r.name.length > 13 ? words : [r.name];
+      lines.concat(b.done + " / " + b.c).forEach((t, i, a) => {
+        const last = i === a.length - 1, ty = y + (i - (a.length - 1) / 2) * px * 1.1 + px * 0.35;
+        g.font = last ? Math.max(9.5, px * 0.62) + "px " + body : "600 " + px + "px " + display;
+        g.lineWidth = 5; g.lineJoin = "round"; g.strokeStyle = col.bg; g.strokeText(t, x, ty);
+        g.fillStyle = last ? col.ink : "hsl(" + r.hue + ",70%,74%)"; g.fillText(t, x, ty);
+      });
+    });
+  }
+  const redraw = () => { if(!raf) raf = requestAnimationFrame(draw); };
+  const zoomAt = (px, py, k) => {
+    const s0 = treeCam.s, mx = (px - W / 2) / s0 + treeCam.x, my = (py - H / 2) / s0 + treeCam.y;
+    treeCam.s = Math.max(minS(), Math.min(2.2, s0 * k));
+    treeCam.x = mx - (px - W / 2) / treeCam.s;
+    treeCam.y = my - (py - H / 2) / treeCam.s;
+    clamp(); redraw();
+  };
+  const glide = to => {
+    const from = Object.assign({}, treeCam), t0 = performance.now();
+    if(window.matchMedia("(prefers-reduced-motion: reduce)").matches){ treeCam = to; clamp(); redraw(); return; }
+    const step = now => {
+      if(!document.body.contains(cv)) return;
+      const t = Math.min(1, (now - t0) / 380), e = 1 - Math.pow(1 - t, 3);
+      treeCam = {x: from.x + (to.x - from.x) * e, y: from.y + (to.y - from.y) * e, s: from.s * Math.pow(to.s / from.s, e)};
+      draw();
+      if(t < 1) requestAnimationFrame(step); else { clamp(); redraw(); }
+    };
+    requestAnimationFrame(step);
+  };
+
+  const pts = new Map();
+  let moved = 0, pinch = 0;
+  const at = e => { const r = cv.getBoundingClientRect(); return {x: e.clientX - r.left, y: e.clientY - r.top}; };
+  cv.onpointerdown = e => {
+    try{ cv.setPointerCapture(e.pointerId); }catch(err){}
+    if(!pts.size) moved = 0;
+    pts.set(e.pointerId, at(e));
+    pinch = 0;
+  };
+  cv.onpointermove = e => {
+    const was = pts.get(e.pointerId); if(!was) return;
+    const now = at(e);
+    if(pts.size === 1){
+      treeCam.x -= (now.x - was.x) / treeCam.s; treeCam.y -= (now.y - was.y) / treeCam.s;
+      moved += Math.hypot(now.x - was.x, now.y - was.y);
+      clamp(); redraw();
+    }
+    pts.set(e.pointerId, now);
+    if(pts.size === 2){
+      const [a, b] = Array.from(pts.values()), d = Math.hypot(a.x - b.x, a.y - b.y);
+      if(pinch) zoomAt((a.x + b.x) / 2, (a.y + b.y) / 2, d / pinch);
+      pinch = d; moved = 99;
+    }
+  };
+  const lift = e => {
+    if(!pts.has(e.pointerId)) return;
+    const p = pts.get(e.pointerId);
+    pts.delete(e.pointerId); pinch = 0;
+    if(e.type !== "pointerup" || moved > 8 || pts.size) return;
+    const x = (p.x - W / 2) / treeCam.s + treeCam.x, y = (p.y - H / 2) / treeCam.s + treeCam.y;
+    let hit = null, best = Math.max(34, 20 / treeCam.s);
+    T.nodes.forEach(n => { const d = Math.hypot(n.x - x, n.y + 8 - y); if(d < best){ best = d; hit = n; } });
+    if(!hit) return;
+    // Zoomed right out, nodes are too small to aim at, so a tap moves in on that spot first.
+    if(treeCam.s < 0.3) glide({x, y, s: 0.62}); else openTreeNode(hit.id);
+  };
+  cv.onpointerup = lift; cv.onpointercancel = lift;
+  cv.addEventListener("wheel", e => { e.preventDefault(); const p = at(e); zoomAt(p.x, p.y, Math.exp(-e.deltaY * 0.0016)); }, {passive: false});
+  cv.onkeydown = e => {
+    const d = {ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1]}[e.key];
+    if(d){ treeCam.x += d[0] * 70 / treeCam.s; treeCam.y += d[1] * 70 / treeCam.s; clamp(); redraw(); }
+    else if(e.key === "+" || e.key === "=") zoomAt(W / 2, H / 2, 1.3);
+    else if(e.key === "-") zoomAt(W / 2, H / 2, 1 / 1.3);
+    else return;
+    e.preventDefault();
+  };
+  box.querySelectorAll("[data-z]").forEach(b => { b.onclick = () => { const z = +b.dataset.z; if(z) glide(Object.assign({}, treeCam, {s: Math.max(minS(), Math.min(2.2, treeCam.s * z))})); else glide(fit(area)); }; });
+  document.getElementById("treeJump").onchange = e => {
+    const [kind, id] = [e.target.value.slice(0, 1), e.target.value.slice(2)];
+    if(kind === "n"){ openTreeNode(id); return; }
+    const b = regionBox[id];
+    if(b){ const f = fit({x0: b.x0 - 70, x1: b.x1 + 70, y0: b.y0 - 60, y1: b.y1 + 80}); f.s = Math.max(f.s, 0.44); glide(f); }
+    e.target.value = "";
+  };
+  size();
+  if(document.fonts && document.fonts.ready) document.fonts.ready.then(redraw);
+  window.addEventListener("resize", size);
+  treeStop = () => window.removeEventListener("resize", size);
+}
+
+/* --- progress file --- */
+// Plain text meant to be handed to Claude: what you've logged and how it landed, what's open, and
+// where the tree has room to grow, with the rules for adding to it.
+function treeProgressText(){
+  const T = treeData(), P = treeProgress(), out = [];
+  const name = al => al[0] + " – " + al[1] + (al[2] ? " (" + al[2] + ")" : "");
+  const rate = r => [r.rotation, r.distinctiveness, r.pull].filter(Boolean).join("; ") || "no ratings";
+  const room = n => 6 - T.adj[n.id].length;
+  out.push("MUSIC TREE PROGRESS — " + new Date().toISOString().slice(0, 10), "",
+    P.heardAlbums + " of " + P.albums + " albums reviewed. " + P.done + " of " + T.nodes.length + " nodes reached. " + P.open + " more open.", "",
+    "FOR CLAUDE", "This is from my Listening Log app. Please extend the tree in music-tree.js (repo: noahballin/noahballin.github.io).",
+    "- Grow outward from the nodes under ROOM TO GROW, about two new nodes past what I've explored, where it fits.",
+    "- Use my ratings to judge what to branch toward, and still push me somewhere new.",
+    "- The rules and data format are at the top of music-tree.js: 1 to 4 albums per node, 6 connections at most, each album in one node only, no x/y needed on new nodes.",
+    "- Christian albums go in offshoot nodes (k: \"christian\"), not their own path.",
+    "- Look at TREE_WAITING first. For albums from outside my lists, use full albums and add them to the Music Tree Essentials list.", "");
+  out.push("ROOM TO GROW (reviewed, with a free connection and nothing locked beyond it)");
+  const grow = T.nodes.filter(n => P.state[n.id].n && n.k !== "christian" && room(n) > 0 && T.adj[n.id].every(id => P.state[id].open));
+  grow.forEach(n => out.push("- " + n.id + " | " + n.n + " | " + T.regions[n.r].name + " | " + room(n) + " free | leads to: " + T.adj[n.id].join(", ")));
+  if(!grow.length) out.push("- none yet");
+  out.push("", "PROGRESS BY GENRE");
+  TREE_REGIONS.forEach(r => {
+    const ns = T.nodes.filter(n => n.r === r.id), done = ns.filter(n => P.state[n.id].n), open = ns.filter(n => P.state[n.id].open && !P.state[n.id].n);
+    out.push("", "== " + r.name + ": " + done.length + " of " + ns.length + " nodes ==");
+    done.forEach(n => {
+      const s = P.state[n.id];
+      out.push("[x] " + n.id + " | " + n.n + (n.k ? " (" + n.k + ")" : "") + " | " + s.n + " of " + n.al.length);
+      n.al.forEach((al, i) => out.push(s.heard[i] ? "    + " + name(al) + ": " + rate(s.heard[i]) : "    - " + name(al)));
+    });
+    if(open.length) out.push("[ ] Open: " + open.map(n => n.n + " (" + n.id + ")").join(", "));
+  });
+  const placed = new Set();
+  T.nodes.forEach(n => P.state[n.id].heard.forEach(r => { if(r) placed.add(reviewKey(r.artist, r.title)); }));
+  const loose = Object.values(loadReviews()).filter(r => r && r.title && !placed.has(reviewKey(r.artist, r.title))).sort((a, b) => (b.reviewedAt || 0) - (a.reviewedAt || 0));
+  out.push("", "REVIEWED, BUT NOT ON THE TREE");
+  loose.forEach(r => out.push("- " + r.artist + " – " + r.title + ": " + rate(r) + (r.genres && r.genres.length ? " [" + r.genres.join(", ") + "]" : "")));
+  if(!loose.length) out.push("- none");
+  return out.join("\n") + "\n";
+}
+async function exportTreeProgress(btn){
+  const text = treeProgressText(), filename = "music-tree-progress-" + new Date().toISOString().slice(0, 10) + ".txt";
+  const say = t => { const was = btn.textContent; btn.textContent = t; setTimeout(() => { btn.textContent = was; }, 1800); };
+  if(navigator.canShare){
+    try{
+      const file = new File([text], filename, {type: "text/plain"});
+      if(navigator.canShare({files: [file]})){ await navigator.share({files: [file], title: "Music tree progress"}); say("Shared"); return; }
+    }catch(err){
+      if(err && err.name === "AbortError") return;   // closed the share sheet on purpose
+    }
+  }
+  const url = URL.createObjectURL(new Blob([text], {type: "text/plain"})), a = document.createElement("a");
+  a.href = url; a.download = filename;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 5000);
+  say("Downloaded");
 }
 
 /* ---------- THIS WEEK (fully-listened albums from recent scrobbles) ---------- */
