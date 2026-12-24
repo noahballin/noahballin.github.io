@@ -3786,6 +3786,39 @@ let customLists = loadCustomLists();
 let folders = loadFolders();
 let listMeta = loadListMeta();
 
+/* Copies the starter lists (lists-data.js) into the user's own lists, once. Someone with no lists
+   or folders of their own gets all of them. Anyone else only gets "music-list", which was built in
+   before starter lists existed: it keeps its id, so its progress, name and folder carry over. */
+const STARTER_FLAG = "ll_starter_lists";
+(function seedStarterLists(){
+  if(localStorage.getItem(STARTER_FLAG) !== null) return;
+  if(typeof STARTER_LISTS === "undefined" || typeof STARTER_FOLDERS === "undefined") return;   // older lists-data.js still cached
+  const isNew = !customLists.length && !folders.length;
+  const taken = new Set(BUILTIN_LISTS.concat(customLists).map(l => l.id));
+  const newLists = customLists.slice(), newFolders = folders.slice();
+  const newMeta = Object.assign({}, listMeta);
+  let order = Object.values(newMeta).reduce((max, m) => Math.max(max, m.order || 0), -1) + 1;
+  const add = (l, folderId) => {
+    if(taken.has(l.id)) return;
+    taken.add(l.id);
+    newLists.push({id: l.id, title: l.title, albums: l.albums});
+    if(!newMeta[l.id]) newMeta[l.id] = {title: null, folderId: folderId, order: order++};
+  };
+  if(isNew){
+    STARTER_FOLDERS.forEach(f => {
+      newFolders.push({id: f.id, name: f.name, collapsed: !!f.collapsed});
+      f.lists.forEach(l => add(l, f.id));
+    });
+  }
+  if(isNew) STARTER_LISTS.forEach(l => add(l, null));
+  else STARTER_FOLDERS.forEach(f => f.lists.forEach(l => { if(l.id === "music-list") add(l, null); }));
+  if(!saveListMeta(newMeta) || !saveCustomLists(newLists) || !saveFoldersObj(newFolders)) return;
+  customLists = newLists;
+  folders = newFolders;
+  listMeta = newMeta;
+  saveUserData(STARTER_FLAG, "1");
+})();
+
 function escapeHtml(s){
   return String(s == null ? "" : s)
     .replace(/&/g, "&amp;")
@@ -6878,7 +6911,7 @@ function gatherBackupData(){
   // status) — a sync rebuilds those.
   const data = {};
 
-  ["ll_custom_lists", "ll_list_meta", "ll_folders", "ll_album_reviews", "ll_trackcount_overrides", "ll_listen_tally", "ll_collections"].forEach(key => {
+  ["ll_custom_lists", "ll_list_meta", "ll_folders", "ll_album_reviews", "ll_trackcount_overrides", "ll_listen_tally", "ll_collections", STARTER_FLAG].forEach(key => {
     const val = localStorage.getItem(key);
     if(val !== null) data[key] = val;
   });
@@ -7009,6 +7042,9 @@ function importBackupFile(file){
       }catch(err){ ok = false; }
       if(!ok) failed.push(key);
     });
+    // A backup from before starter lists doesn't contain "music-list", since it was built in then.
+    // Clearing the flag lets the reload add it back.
+    if(typeof data.ll_custom_lists === "string" && data[STARTER_FLAG] === undefined) localStorage.removeItem(STARTER_FLAG);
     if(failed.length){
       note.textContent = "Restored, except " + failed.length + " item" + (failed.length === 1 ? "" : "s") + " that couldn't be saved (" + failed.slice(0, 3).join(", ") + "). Reload when ready.";
       return;
