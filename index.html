@@ -531,30 +531,33 @@
   .tree-zoom .tree-btn{width:42px; padding:0; font-size:19px; line-height:1;}
   .tree-zoom .tree-btn.small{font-size:11px;}
   .tree-key{
-    position:absolute; left:10px; bottom:12px; max-width:calc(100% - 74px); padding:8px 11px; border-radius:10px;
-    background:var(--card); border:1px solid var(--line); font-size:11px; line-height:1.55; color:var(--ink-dim); pointer-events:none;
+    position:absolute; left:10px; bottom:12px; padding:0 13px; border-radius:20px; background:var(--card); border:1px solid var(--line);
+    font-size:12px; color:var(--ink-dim);
   }
+  .tree-key summary{list-style:none; display:flex; align-items:center; gap:6px; min-height:40px; cursor:pointer;}
+  .tree-key summary::-webkit-details-marker{display:none;}
+  .tree-key summary i{font-style:normal; width:18px; height:18px; border-radius:50%; border:1px solid var(--ink-dim); display:grid; place-items:center; font-size:11px; margin-left:4px;}
   .tree-key b{color:var(--ink); font-weight:600;}
-  .tree-key .k{display:inline-flex; align-items:center; gap:5px; margin-right:10px; white-space:nowrap;}
-  .tree-key svg{width:12px; height:12px; flex:none;}
+  .tree-key .k{display:flex; align-items:center; gap:9px; padding:3px 0; color:var(--ink); --tc:var(--gold-dim);}
+  .tree-key .k:last-child{padding-bottom:12px;}
+  .tree-icon{width:22px; height:22px; flex:none; display:block; overflow:visible;}
 
   .tree-node{max-width:560px; margin:0 auto; --tc:hsl(var(--th) 62% 62%);}
   .tree-node-top{display:flex; align-items:center; justify-content:space-between; gap:10px;}
   .tree-region{font-size:12px; color:var(--tc); text-align:right;}
   .tree-stage{position:relative; margin-top:12px; display:flex; flex-direction:column; gap:30px;}
-  .tree-stage > svg{position:absolute; inset:0; width:100%; height:100%; pointer-events:none; overflow:visible;}
+  .tree-lines{position:absolute; inset:0; width:100%; height:100%; pointer-events:none; overflow:visible;}
   .tree-links{position:relative; display:grid; grid-template-columns:repeat(var(--n,3),minmax(0,1fr)); gap:8px;}
   .tree-link{
-    min-height:58px; padding:8px 7px; border-radius:12px; border:1px solid var(--line); background:var(--card); color:var(--ink);
-    font-family:var(--font-body); font-size:12px; line-height:1.3; cursor:pointer; text-align:center; overflow-wrap:anywhere;
-    display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px;
+    min-height:70px; padding:9px 7px; border-radius:12px; border:2px solid transparent; background:var(--card); color:var(--ink);
+    font-family:var(--font-body); font-size:12px; line-height:1.25; cursor:pointer; text-align:center; overflow-wrap:anywhere;
+    display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px;
   }
-  .tree-link small{font-size:10.5px; color:var(--ink-dim);}
-  .tree-link.is-done, .tree-link.is-part{border-color:var(--tc);}
-  .tree-link.is-done small, .tree-link.is-part small{color:var(--tc);}
-  .tree-link.is-open{border-color:var(--ink-dim);}
-  .tree-link.is-locked{border-style:dashed; color:var(--ink-dim);}
-  .tree-link:active{background:var(--card-hi);}
+  .tree-link.is-done{background:color-mix(in srgb, var(--tc) 34%, var(--bg)); border-color:var(--tc);}
+  .tree-link.is-part{background:color-mix(in srgb, var(--tc) 15%, var(--bg)); border-color:var(--tc);}
+  .tree-link.is-open{border-color:var(--ink); font-weight:600;}
+  .tree-link.is-locked{background:none; border:1px dashed var(--line); color:var(--ink-dim);}
+  .tree-link:active{transform:scale(0.97);}
   .tree-focus{position:relative; display:flex; justify-content:center; align-items:center; gap:12px;}
   .tree-big{position:relative; width:min(55vw,280px); aspect-ratio:1; flex:none; padding:0; border:none; background:none; cursor:pointer;}
   .tree-side{display:flex; flex-direction:column; gap:10px;}
@@ -563,25 +566,19 @@
   .tree-small .crate-face-text b{font-size:9.5px;}
   .tree-small .crate-face{box-shadow:0 2px 8px rgba(0,0,0,0.4);}
   .tree-tick{
-    position:absolute; right:-6px; top:-6px; width:22px; height:22px; border-radius:50%; background:var(--tc); color:#15120E;
-    display:flex; align-items:center; justify-content:center; font-size:13px; font-weight:700; z-index:2;
+    position:absolute; right:-6px; top:-6px; width:22px; height:22px; border-radius:50%; background:var(--tc);
+    display:grid; place-items:center; z-index:2; box-shadow:0 0 0 3px var(--bg);
   }
-  .tree-big .tree-tick{width:30px; height:30px; font-size:17px;}
+  .tree-tick svg{width:64%; fill:none; stroke:#15120E; stroke-width:2.6; stroke-linecap:round; stroke-linejoin:round;}
+  .tree-big .tree-tick{width:32px; height:32px;}
   .tree-lock{
-    width:min(62vw,240px); aspect-ratio:1; border-radius:12px; border:1px dashed var(--ink-dim); background:var(--bg);
-    display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px; padding:16px; text-align:center;
-    font-family:var(--font-display); font-size:19px;
+    width:min(55vw,240px); aspect-ratio:1; border-radius:12px; border:1px dashed var(--ink-dim); background:var(--bg);
+    display:grid; place-items:center;
   }
-  .tree-lock small{font-family:var(--font-body); font-size:12px; color:var(--ink-dim);}
-  .tree-info{text-align:center; margin-top:16px;}
-  .tree-info > p{margin-top:14px;}
-  .tree-info h2{font-family:var(--font-display); font-size:20px; margin:0 0 4px; font-weight:600;}
-  .tree-info p{margin:6px auto 0; font-size:13px; line-height:1.5; color:var(--ink-dim); max-width:44ch;}
-  .tree-album{ font-size:15px; line-height:1.35;}
-  .tree-album b{font-family:var(--font-display); font-weight:600;}
-  .tree-actions{display:flex; justify-content:center; flex-wrap:wrap; gap:8px; margin-top:14px;}
-  .tree-actions .sync-btn{width:auto; min-height:42px; margin:0; padding:0 20px;}
-  .tree-title{text-align:center; font-family:var(--font-display); font-size:20px; margin:14px 0 0; font-weight:600;}
+  .tree-lock svg{width:30%; fill:none; stroke:var(--ink-dim); stroke-width:1; stroke-linejoin:round;}
+  .tree-info{text-align:center; margin-top:18px; font-size:13px; color:var(--ink-dim); line-height:1.4;}
+  .tree-info b{display:block; font-family:var(--font-display); font-size:18px; font-weight:600; color:var(--ink);}
+  .tree-title{display:flex; justify-content:center; align-items:center; gap:10px; font-family:var(--font-display); font-size:20px; margin:14px 0 0; font-weight:600;}
   .pick-flick img{width:100%; height:100%; object-fit:cover; display:block; pointer-events:none;}
   .discover-links{
     display:grid; grid-template-columns:repeat(auto-fill, minmax(98px, 1fr));
@@ -9242,6 +9239,7 @@ let treeIndex = null;      // {nodes, byId, adj, regions} built once
 let treeFocus = null;      // id of the node being shown, or null for the map
 let treePick = 0;          // which of its albums is the big one
 let treeCam = null;        // {x, y, s}: map point at the canvas centre, and scale
+const TREE_FAR = 0.42;     // below this scale the map shows genre names instead of node names
 let treeStop = null;       // removes the map's window listeners
 
 function treeData(){
@@ -9333,6 +9331,34 @@ function treeStatus(n, s){
   return n.k === "core" && s.n < n.al.length ? "part" : "done";
 }
 
+/* --- one visual language for the map and the node pages ---
+   Shape is what a node is: star = start here, hexagon = core, diamond = Christian offshoot, circle =
+   everything else. Fill is where you are with it: filled with a check = done, half-filled = a core
+   you've started, bright outline = open, dim with a lock = locked. */
+const TREE_CHECK = "M7.4 12.4l3.1 3.1 6.1-6.7";
+const TREE_LOCK = "M8.6 11.4h6.8v5H8.6zM9.9 11.4V9.6a2.1 2.1 0 0 1 4.2 0v1.8";
+const TREE_STAR = Array.from({length: 10}, (_, i) => {   // unit star, point up
+  const r = i % 2 ? 0.56 : 1.12, a = i * Math.PI / 5;
+  return [Math.sin(a) * r, -Math.cos(a) * r];
+});
+const TREE_HEX = Array.from({length: 6}, (_, i) => [Math.sin(i * Math.PI / 3), -Math.cos(i * Math.PI / 3)]);
+const TREE_DIAMOND = [[0, -1.15], [1.15, 0], [0, 1.15], [-1.15, 0]];
+function treeOutline(n){ return n.k === "entry" ? TREE_STAR : n.k === "core" ? TREE_HEX : n.k === "christian" ? TREE_DIAMOND : null; }
+const TREE_STATUS_WORD = {done: "listened", part: "started", open: "open", locked: "locked"};
+const TREE_KIND_WORD = {entry: "starting point, ", core: "core, ", christian: "Christian offshoot, "};
+function treeIconSvg(n, status, frac){
+  const pts = treeOutline(n), sh = pts ? '<polygon points="' + pts.map(p => (12 + p[0] * 9.6).toFixed(2) + "," + (12 + p[1] * 9.6).toFixed(2)).join(" ") + '" '
+    : '<circle cx="12" cy="12" r="9" ';
+  const line = 'stroke-width="2" stroke-linejoin="round" ';
+  let out;
+  if(status === "done") out = sh + line + 'fill="var(--tc)" stroke="var(--tc)"/><path d="' + TREE_CHECK + '" fill="none" stroke="#15120E" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>';
+  else if(status === "part") out = sh + 'fill="var(--tc)" style="clip-path:inset(' + Math.round((1 - frac) * 100) + '% 0 0 0)"/>' + sh + line + 'fill="none" stroke="var(--tc)"/>';
+  else if(status === "open") out = sh + line + 'fill="none" stroke="var(--ink)"/>';
+  else out = sh + line + 'fill="none" stroke="var(--ink-dim)" stroke-opacity="0.45" stroke-dasharray="2.5 2.5"/><path d="' + TREE_LOCK + '" fill="none" stroke="var(--ink-dim)" stroke-width="1.6" stroke-linejoin="round"/>';
+  if(n.k === "christian" && status !== "locked" && status !== "done") out += '<path d="M12 7.4v9.2M9 10.4h6" stroke="var(--ink)" stroke-width="1.7" stroke-linecap="round"/>';
+  return '<svg class="tree-icon" viewBox="0 0 24 24" aria-hidden="true">' + out + '</svg>';
+}
+
 /* --- views --- */
 function renderTree(){
   if(treeStop){ treeStop(); treeStop = null; }
@@ -9366,61 +9392,35 @@ function renderTreeNode(T){
   while(up.length > 3 || (up.length > 1 && !down.length)) down.unshift(up.pop());
   while(down.length > 3 || (down.length > 1 && !up.length)) up.push(down.shift());
   const byX = (a, b) => a.x - b.x;
-  const label = {done: "Reviewed", part: "Started", open: "Open", locked: "Locked"};
   const linkRow = row => !row.length ? '' : '<div class="tree-links" style="--n:' + row.length + '">' + row.sort(byX).map(m => {
-    const st = treeStatus(m, P.state[m.id]);
-    const kind = m.k === "core" ? "Core · " : m.k === "christian" ? "✝ Offshoot · " : "";
-    return '<button class="tree-link is-' + st + '" data-id="' + m.id + '" style="--tc:hsl(' + T.regions[m.r].hue + ' 62% 62%)" onclick="openTreeNode(\'' + m.id + '\')">' +
-      escapeHtml(m.n) + '<small>' + kind + label[st] + (m.r !== n.r ? '<br>' + escapeHtml(T.regions[m.r].name) : '') + '</small></button>';
+    const st = treeStatus(m, P.state[m.id]), frac = P.state[m.id].n / m.al.length;
+    return '<button class="tree-link is-' + st + '" data-id="' + m.id + '" style="--tc:hsl(' + T.regions[m.r].hue + ' 62% 62%)" onclick="openTreeNode(\'' + m.id + '\')" aria-label="' +
+      escapeHtml(m.n + ", " + (TREE_KIND_WORD[m.k] || "") + TREE_STATUS_WORD[st]) + '">' + treeIconSvg(m, st, frac) + '<span>' + escapeHtml(m.n) + '</span></button>';
   }).join("") + '</div>';
 
   if(treePick >= n.al.length) treePick = 0;
-  const al = n.al[treePick], review = s.heard[treePick];
-  let focus, info;
+  const al = n.al[treePick], status = treeStatus(n, s);
+  let focus, info = "";
   if(locked){
-    focus = '<div class="tree-focus"><div class="tree-lock" id="treeBig">' + escapeHtml(n.n) + '<small>Locked</small></div></div>';
-    const from = links.filter(m => m.k !== "christian" && P.state[m.id].open);
-    info = '<p>' + (from.length
-      ? 'Review ' + (from.some(m => m.k === "core" && P.state[m.id].n) ? 'more of ' : 'an album in ') + from.map(m => escapeHtml(m.n)).join(' or ') + ' to open this.'
-      : 'Work your way here through one of the nodes it connects to.') + '</p>';
+    focus = '<div class="tree-focus"><div class="tree-lock" id="treeBig"><svg viewBox="6 5 12 13" role="img" aria-label="Locked"><path d="' + TREE_LOCK + '"/></svg></div></div>';
   }else{
-    const tick = i => s.heard[i] ? '<span class="tree-tick" aria-label="Reviewed">✓</span>' : '';
-    focus = '<div class="tree-focus"><button class="tree-big" id="treeBig" aria-label="Open in Spotify">' + tick(treePick) + '</button>' +
+    const tick = i => s.heard[i] ? '<span class="tree-tick" role="img" aria-label="Listened"><svg viewBox="5 6 14 12" aria-hidden="true"><path d="' + TREE_CHECK + '"/></svg></span>' : '';
+    focus = '<div class="tree-focus"><button class="tree-big" id="treeBig" aria-label="' + escapeHtml("Open " + al[0] + " – " + al[1] + " in Spotify") + '">' + tick(treePick) + '</button>' +
       (n.al.length > 1 ? '<div class="tree-side">' + n.al.map((a, i) => i === treePick ? '' :
         '<button class="tree-small" data-i="' + i + '" aria-label="' + escapeHtml(a[0] + " – " + a[1]) + '">' + tick(i) + '</button>').join("") + '</div>' : '') + '</div>';
-    let note = "";
-    if(n.k === "core"){
-      const gated = T.adj[n.id].filter(id => id !== (n.to || [])[0] && T.byId[id].k !== "christian").length;
-      const opened = Math.ceil(gated * s.n / n.al.length);
-      note = '<b style="color:var(--ink)">' + s.n + ' of ' + n.al.length + ' core albums reviewed.</b> ' + (s.n === n.al.length ? 'Every branch here is open.'
-        : 'Each one opens more branches (' + opened + ' of ' + gated + ' so far). All ' + n.al.length + ' open everything.');
-    }else if(n.k === "christian") note = 'An optional offshoot of ' + escapeHtml(links.length ? links[0].n : region.name) + '.' + (s.n ? '' : ' It won\'t hold anything else up.');
-    else note = s.n ? s.n + ' of ' + n.al.length + ' reviewed. This node is complete.'
-      : n.al.length > 1 ? 'Review any one of these to complete the node.' : 'Review it to complete the node.';
-    info = '<div class="tree-album">' + escapeHtml(al[0]) + ' – <b>' + escapeHtml(al[1]) + '</b>' + (al[2] ? ' (' + escapeHtml(al[2]) + ')' : '') + '</div>' +
-      (review ? '<div class="crate-meta"><span class="rating-icons">' + ratingIconHtml("rotation", review.rotation) + ratingIconHtml("distinctiveness", review.distinctiveness) +
-        ratingIconHtml("pull", review.pull) + '</span></div>' : '') +
-      '<div class="tree-actions"><button class="sync-btn" id="treeReview">' + (review ? 'Edit review' : 'Review it') + '</button>' +
-      '<button class="tree-btn" id="treeSpotify">Open in Spotify</button></div><p>' + note + '</p>';
+    info = '<div class="tree-info"><b>' + escapeHtml(al[1]) + '</b>' + escapeHtml(al[0]) + (al[2] ? ' · ' + escapeHtml(al[2]) : '') + '</div>';
   }
 
   const content = document.getElementById("content");
   content.innerHTML = '<div class="tree-node" style="--th:' + region.hue + '">' +
-    '<div class="tree-node-top"><button class="tree-btn" onclick="closeTreeNode()">Back to map</button><span class="tree-region">' + escapeHtml(region.name) +
-      (n.k === "core" ? '<br>Genre core' : n.k === "entry" ? '<br>Way in' : n.k === "christian" ? '<br>✝ Offshoot' : '') + '</span></div>' +
-    (locked ? '' : '<h2 class="tree-title">' + escapeHtml(n.n) + '</h2>') +
-    '<div class="tree-stage" id="treeStage"><svg aria-hidden="true"></svg>' + linkRow(up) + focus + linkRow(down) + '</div>' +
-    '<div class="tree-info">' + info + '</div></div>';
+    '<div class="tree-node-top"><button class="tree-btn" onclick="closeTreeNode()">Back to map</button><span class="tree-region">' + escapeHtml(region.name) + '</span></div>' +
+    '<h2 class="tree-title">' + treeIconSvg(n, status, s.n / n.al.length) + escapeHtml(n.n) + '</h2>' +
+    '<div class="tree-stage" id="treeStage"><svg class="tree-lines" aria-hidden="true"></svg>' + linkRow(up) + focus + linkRow(down) + '</div>' + info + '</div>';
 
   if(!locked){
     const big = document.getElementById("treeBig");
     big.prepend(crateFaceEl({artist: al[0], title: al[1]}));
-    const play = () => openSpotifyAlbum(al[0], al[1]);
-    big.onclick = play;
-    document.getElementById("treeSpotify").onclick = play;
-    document.getElementById("treeReview").onclick = () => review
-      ? openReviewModal(review.artist, review.title, al[2])
-      : openReviewModal(al[0], al[1], (al[2].match(/^\d{4}$/) || [""])[0], (al[3] || "").split(/\s*\/\s*/).filter(Boolean).slice(0, 2));
+    big.onclick = () => openSpotifyAlbum(al[0], al[1]);
     content.querySelectorAll(".tree-small").forEach(b => {
       const a = n.al[+b.dataset.i];
       b.prepend(crateFaceEl({artist: a[0], title: a[1]}));
@@ -9440,7 +9440,7 @@ function drawTreeLinks(T, P, n){
   const o = stage.getBoundingClientRect(), b = big.getBoundingClientRect();
   const cx = b.left + b.width / 2 - o.left, top = b.top - o.top, bottom = b.bottom - o.top;
   const opened = new Set(treeOpens(T, P.state, n));
-  stage.querySelector("svg").innerHTML = Array.from(stage.querySelectorAll(".tree-link")).map(el => {
+  stage.querySelector(".tree-lines").innerHTML = Array.from(stage.querySelectorAll(".tree-link")).map(el => {
     const r = el.getBoundingClientRect(), x = r.left + r.width / 2 - o.left, m = T.byId[el.dataset.id];
     const above = r.top < b.top;
     const y1 = above ? r.bottom - o.top : r.top - o.top, y2 = above ? top : bottom;
@@ -9454,18 +9454,14 @@ function drawTreeLinks(T, P, n){
 /* --- map --- */
 function renderTreeMap(T){
   const P = treeProgress(), content = document.getElementById("content");
-  const swatch = (inner) => '<svg viewBox="0 0 12 12">' + inner + '</svg>';
-  content.innerHTML = '<div class="tree-map" id="treeMap"><canvas tabindex="0" aria-label="Map of the music tree. Drag to move, pinch or scroll to zoom, tap a node to open it. The Jump to menu lists every open node."></canvas>' +
+  content.innerHTML = '<div class="tree-map" id="treeMap"><canvas tabindex="0" aria-label="Map of the music tree. Drag to move, pinch or scroll to zoom, tap a genre to go to its starting point, then a node to open it. The Jump to menu lists every open node."></canvas>' +
     '<div class="tree-bar"><select id="treeJump" aria-label="Jump to a genre"><option value="">Jump to…</option><optgroup label="Genres">' +
       TREE_REGIONS.map(r => '<option value="r:' + r.id + '">' + escapeHtml(r.name) + '</option>').join("") + '</optgroup><optgroup label="Open nodes">' +
       T.nodes.filter(n => P.state[n.id].open && !P.state[n.id].n).map(n => '<option value="n:' + n.id + '">' + escapeHtml(n.n) + '</option>').join("") +
-      '</optgroup></select><button class="tree-btn" onclick="exportTreeProgress(this)">Export progress</button></div>' +
-    '<div class="tree-key"><b>' + P.heardAlbums + '</b> of ' + P.albums + ' albums · <b>' + P.done + '</b> of ' + T.nodes.length + ' nodes · <b>' + P.open + '</b> open<br>' +
-      '<span class="k">' + swatch('<circle cx="6" cy="6" r="5.5" fill="var(--gold-dim)"/>') + 'Reviewed</span>' +
-      '<span class="k">' + swatch('<circle cx="6" cy="6" r="4.6" fill="none" stroke="var(--ink)" stroke-width="1.6"/>') + 'Open</span>' +
-      '<span class="k">' + swatch('<circle cx="6" cy="6" r="2.6" fill="var(--ink-dim)"/>') + 'Locked</span>' +
-      '<span class="k">' + swatch('<path d="M6 .6 10.8 3.3V8.7L6 11.4 1.2 8.7V3.3Z" fill="none" stroke="var(--ink)" stroke-width="1.4"/>') + 'Core</span>' +
-      '<span class="k">' + swatch('<path d="M6 .8V11.2M2.8 4H9.2" stroke="var(--ink)" stroke-width="1.6"/>') + 'Christian offshoot</span></div>' +
+      '</optgroup></select><button class="tree-btn" onclick="exportTreeProgress(this)">Export</button></div>' +
+    '<details class="tree-key"><summary aria-label="' + P.heardAlbums + ' of ' + P.albums + ' albums listened. Show the key"><b>' + P.heardAlbums + '</b> / ' + P.albums + '<i aria-hidden="true">?</i></summary>' +
+      [[{k: "entry"}, "open", "Start"], [{}, "done", "Listened"], [{}, "open", "Open"], [{}, "locked", "Locked"], [{k: "core"}, "open", "Core"], [{k: "christian"}, "open", "Christian"]]
+        .map(([n, st, t]) => '<span class="k">' + treeIconSvg(n, st, 0) + t + '</span>').join("") + '</details>' +
     '<div class="tree-zoom"><button class="tree-btn" data-z="1.6" aria-label="Zoom in">+</button><button class="tree-btn" data-z="0.625" aria-label="Zoom out">−</button>' +
       '<button class="tree-btn small" data-z="0" aria-label="Show the whole map">All</button></div></div>';
   const box = document.getElementById("treeMap"), cv = box.querySelector("canvas"), g = cv.getContext("2d");
@@ -9475,13 +9471,15 @@ function renderTreeMap(T){
   let W = 0, H = 0, raf = 0;
   const xs = T.nodes.map(n => n.x), ys = T.nodes.map(n => n.y);
   const area = {x0: Math.min(...xs) - 90, x1: Math.max(...xs) + 90, y0: Math.min(...ys) - 90, y1: Math.max(...ys) + 110};
-  const regionBox = {};
+  const regionBox = {}, starts = {};
+  TREE_REGIONS.forEach(r => { const ns = T.nodes.filter(n => n.r === r.id); starts[r.id] = ns.filter(n => n.k === "entry"); if(!starts[r.id].length) starts[r.id] = ns.slice(0, 1); });
   T.nodes.forEach(n => {
     const b = regionBox[n.r] = regionBox[n.r] || {x0: 1e9, x1: -1e9, y0: 1e9, y1: -1e9, sx: 0, sy: 0, c: 0, done: 0};
     b.x0 = Math.min(b.x0, n.x); b.x1 = Math.max(b.x1, n.x); b.y0 = Math.min(b.y0, n.y); b.y1 = Math.max(b.y1, n.y);
     b.sx += n.x; b.sy += n.y; b.c++;
     if(P.state[n.id].n) b.done++;
   });
+  const lead = n => starts[n.r][0] === n;   // the starting point a genre's name hangs from
   const fit = b => {   // leaves room for the bar on top and the key below
     const h = H - 150;
     const s = Math.min((W - 20) / (b.x1 - b.x0), h / (b.y1 - b.y0));
@@ -9506,12 +9504,17 @@ function renderTreeMap(T){
     draw();
   };
   const hsl = (n, l, a) => "hsla(" + T.regions[n.r].hue + ",62%," + l + "%," + (a === undefined ? 1 : a) + ")";
-  const radius = n => n.k === "core" ? 25 : n.k === "entry" ? 21 : n.k === "christian" ? 13 : 16;
+  const radius = n => n.k === "entry" ? 29 : n.k === "core" ? 25 : n.k === "christian" ? 15 : 17;
   const shape = (n, x, y, r) => {
     g.beginPath();
-    if(n.k === "core"){ for(let i = 0; i < 6; i++) g.lineTo(x + r * Math.sin(i * Math.PI / 3), y - r * Math.cos(i * Math.PI / 3)); g.closePath(); }
-    else if(n.k === "christian"){ g.moveTo(x, y - r * 1.2); g.lineTo(x + r * 1.2, y); g.lineTo(x, y + r * 1.2); g.lineTo(x - r * 1.2, y); g.closePath(); }
+    const pts = treeOutline(n);
+    if(pts){ pts.forEach(p => g.lineTo(x + p[0] * r, y + p[1] * r)); g.closePath(); }
     else g.arc(x, y, r, 0, Math.PI * 2);
+  };
+  const glyphs = {check: new Path2D(TREE_CHECK), lock: new Path2D(TREE_LOCK)};
+  const glyph = (which, x, y, r, color, w) => {   // drawn in the icons' own 24-unit box
+    g.save(); g.translate(x, y); g.scale(r / 10, r / 10); g.translate(-12, -12);
+    g.strokeStyle = color; g.lineWidth = w; g.lineCap = g.lineJoin = "round"; g.stroke(glyphs[which]); g.restore();
   };
   const names = {};
   const wrap = n => names[n.id] || (names[n.id] = (() => {
@@ -9539,15 +9542,23 @@ function renderTreeMap(T){
     }));
     g.setLineDash([]);
     g.textAlign = "center";
-    const far = s < 0.42;
-    T.nodes.forEach(n => {
+    const far = s < TREE_FAR;
+    const drawNode = n => {
       const x = X(n.x), y = Y(n.y);
       if(x < -70 || x > W + 70 || y < -60 || y > H + 60) return;
       const st = P.state[n.id], status = treeStatus(n, st);
-      const r = Math.max(status === "locked" ? 1.3 : n.k === "core" ? 3.6 : 2.4, radius(n) * s * (status === "locked" ? 0.62 : 1));
+      const r = Math.max(lead(n) ? 7.5 : n.k === "entry" ? 4 : status === "locked" ? 1.3 : n.k === "core" ? 3.6 : 2.4, radius(n) * s * (status === "locked" ? 0.8 : 1));
+      if(n.k === "entry" && (!far || lead(n))){   // a glow behind every starting point; zoomed out, one per genre
+        const glow = g.createRadialGradient(x, y, r * 0.4, x, y, r * 2.3);
+        glow.addColorStop(0, hsl(n, 62, 0.55)); glow.addColorStop(1, hsl(n, 62, 0));
+        g.fillStyle = glow; g.beginPath(); g.arc(x, y, r * 2.3, 0, 7); g.fill();
+      }
       shape(n, x, y, r);
-      if(status === "done"){ g.fillStyle = hsl(n, 62); g.fill(); }
-      else if(status === "locked"){ g.fillStyle = hsl(n, 34); g.fill(); }
+      if(status === "done"){ g.fillStyle = hsl(n, 62); g.fill(); if(!far) glyph("check", x, y, r * (n.k === "entry" ? 0.85 : 1), "#15120E", 2.6); }
+      else if(status === "locked"){
+        if(far){ g.fillStyle = hsl(n, 34); g.fill(); }
+        else{ g.fillStyle = col.bg; g.fill(); g.setLineDash([3, 3]); g.strokeStyle = hsl(n, 34); g.lineWidth = 1.3; g.stroke(); g.setLineDash([]); glyph("lock", x, y, r, col.dim, 1.8); }
+      }
       else{
         g.fillStyle = status === "part" ? hsl(n, 34) : col.card; g.fill();
         g.strokeStyle = status === "part" ? hsl(n, 62) : col.ink; g.lineWidth = Math.max(1.1, 3 * s); g.stroke();
@@ -9558,8 +9569,8 @@ function renderTreeMap(T){
           g.fillStyle = st.heard[i] ? col.ink : "rgba(0,0,0,0.45)"; g.fill();
         });
       }
-      if(n.k === "christian" && s > 0.3){
-        g.strokeStyle = status === "done" ? "#15120E" : col.ink; g.lineWidth = 2 * s;
+      if(n.k === "christian" && !far && (status === "open" || status === "part")){
+        g.strokeStyle = col.ink; g.lineWidth = 2 * s;
         g.beginPath(); g.moveTo(x, y - 7 * s); g.lineTo(x, y + 7 * s); g.moveTo(x - 4.4 * s, y - 2.6 * s); g.lineTo(x + 4.4 * s, y - 2.6 * s); g.stroke();
       }
       if(far) return;
@@ -9571,19 +9582,22 @@ function renderTreeMap(T){
         g.lineWidth = 3.5; g.lineJoin = "round"; g.strokeStyle = col.bg; g.strokeText(t, x, ty);
         g.fillStyle = status === "locked" ? col.dim : col.ink; g.fillText(t, x, ty);
       });
-    });
+    };
+    T.nodes.forEach(n => { if(!lead(n)) drawNode(n); });
     if(far) TREE_REGIONS.forEach(r => {
       const b = regionBox[r.id]; if(!b) return;
-      const x = X(b.sx / b.c), y = Y(b.sy / b.c), px = Math.max(10.5, Math.min(22, 60 * s + 5));
+      const home = starts[r.id][0], px = Math.max(10.5, Math.min(22, 60 * s + 5));
+      const x = X(home.x), y = Y(home.y) + Math.max(7.5, 29 * s) + px * 0.9;   // the name sits under its starting point
       const words = r.name.split(" & ").map((w, i, a) => i < a.length - 1 ? w + " &" : w);
       const lines = r.name.length > 13 ? words : [r.name];
       lines.concat(b.done + " / " + b.c).forEach((t, i, a) => {
-        const last = i === a.length - 1, ty = y + (i - (a.length - 1) / 2) * px * 1.1 + px * 0.35;
+        const last = i === a.length - 1, ty = y + i * px * 1.08;
         g.font = last ? Math.max(9.5, px * 0.62) + "px " + body : "600 " + px + "px " + display;
         g.lineWidth = 5; g.lineJoin = "round"; g.strokeStyle = col.bg; g.strokeText(t, x, ty);
         g.fillStyle = last ? col.ink : "hsl(" + r.hue + ",70%,74%)"; g.fillText(t, x, ty);
       });
     });
+    T.nodes.forEach(n => { if(lead(n)) drawNode(n); });
   }
   const redraw = () => { if(!raf) raf = requestAnimationFrame(draw); };
   const zoomAt = (px, py, k) => {
@@ -9606,6 +9620,10 @@ function renderTreeMap(T){
     requestAnimationFrame(step);
   };
 
+  const toStart = (region, x, y) => {
+    const e = starts[region].slice().sort((a, b) => x === undefined ? 0 : Math.hypot(a.x - x, a.y - y) - Math.hypot(b.x - x, b.y - y))[0];
+    if(e) glide({x: e.x, y: e.y, s: 0.72});
+  };
   const pts = new Map();
   let moved = 0, pinch = 0;
   const at = e => { const r = cv.getBoundingClientRect(); return {x: e.clientX - r.left, y: e.clientY - r.top}; };
@@ -9636,11 +9654,12 @@ function renderTreeMap(T){
     pts.delete(e.pointerId); pinch = 0;
     if(e.type !== "pointerup" || moved > 8 || pts.size) return;
     const x = (p.x - W / 2) / treeCam.s + treeCam.x, y = (p.y - H / 2) / treeCam.s + treeCam.y;
-    let hit = null, best = Math.max(34, 20 / treeCam.s);
-    T.nodes.forEach(n => { const d = Math.hypot(n.x - x, n.y + 8 - y); if(d < best){ best = d; hit = n; } });
+    const far = treeCam.s < TREE_FAR;
+    let hit = null, best = far ? 70 / treeCam.s : Math.max(36, 20 / treeCam.s);
+    T.nodes.forEach(n => { const d = Math.hypot(n.x - x, n.y + (far ? 0 : 8) - y); if(d < best){ best = d; hit = n; } });
     if(!hit) return;
-    // Zoomed right out, nodes are too small to aim at, so a tap moves in on that spot first.
-    if(treeCam.s < 0.3) glide({x, y, s: 0.62}); else openTreeNode(hit.id);
+    // On the big map a tap picks the genre and lands on its (nearest) starting point.
+    if(far) toStart(hit.r, x, y); else openTreeNode(hit.id);
   };
   cv.onpointerup = lift; cv.onpointercancel = lift;
   cv.addEventListener("wheel", e => { e.preventDefault(); const p = at(e); zoomAt(p.x, p.y, Math.exp(-e.deltaY * 0.0016)); }, {passive: false});
@@ -9656,8 +9675,7 @@ function renderTreeMap(T){
   document.getElementById("treeJump").onchange = e => {
     const [kind, id] = [e.target.value.slice(0, 1), e.target.value.slice(2)];
     if(kind === "n"){ openTreeNode(id); return; }
-    const b = regionBox[id];
-    if(b){ const f = fit({x0: b.x0 - 70, x1: b.x1 + 70, y0: b.y0 - 60, y1: b.y1 + 80}); f.s = Math.max(f.s, 0.44); glide(f); }
+    toStart(id);
     e.target.value = "";
   };
   size();

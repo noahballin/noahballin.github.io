@@ -43,7 +43,7 @@ const TREE_REGIONS = [
   {id: "europe", name: "Europe", hue: 230}
 ];
 const TREE_NODES = [
-  {id:"fo-in", r:"folk", n:"Indie folk way in", k:"entry", x:583, y:1629, to:[], al:[
+  {id:"fo-in", r:"folk", n:"Indie folk", k:"entry", x:583, y:1629, to:[], al:[
     ["Phoebe Bridgers","Punisher","","indie rock / indie folk"],
     ["The Lumineers","The Lumineers","2012","Folk Rock / Americana"],
     ["Vance Joy","Dream Your Life Away","2014","Indie Folk / Pop"],
@@ -239,12 +239,12 @@ const TREE_NODES = [
   {id:"co-chr", r:"country", n:"Country hymns", k:"christian", x:243, y:820, to:["co-core"], al:[
     ["Johnny Cash","My Mother's Hymn Book","2004","Gospel / Americana"],
     ["Johnny Cash","Hymns by Johnny Cash","1959","Gospel / Country"]]},
-  {id:"in-in", r:"indie", n:"Indie rock way in", k:"entry", x:1705, y:2172, to:["fo-in"], al:[
+  {id:"in-in", r:"indie", n:"Indie rock", k:"entry", x:1705, y:2172, to:["fo-in"], al:[
     ["Mitski","Be the Cowboy","","indie rock / americana"],
     ["Soccer Mommy","Clean","","indie rock / indie pop"],
     ["Lucy Dacus","Home Video","2021","Indie Rock / Singer-Songwriter"],
     ["Snail Mail","Lush","","indie / indie rock"]]},
-  {id:"in-pop", r:"indie", n:"Indie pop way in", k:"entry", x:1584, y:2284, to:["in-in"], al:[
+  {id:"in-pop", r:"indie", n:"Indie pop", k:"entry", x:1584, y:2284, to:["in-in"], al:[
     ["Japanese Breakfast","Jubilee","2021","Indie Pop / Art Pop"],
     ["beabadoobee","Beatopia","2022","Indie Rock / Dream Pop"],
     ["The Postal Service","Give Up","2003","Indietronica / Synthpop"],
@@ -427,7 +427,7 @@ const TREE_NODES = [
     ["Sixpence None the Richer","Sixpence None the Richer","1997","Alternative Rock / Christian (borderline)"],
     ["Anberlin","Cities","2007","Alternative Rock / Christian (borderline)"],
     ["Switchfoot","Oh! Gravity.","2006","Alternative Rock S"]]},
-  {id:"em-in", r:"emo", n:"Emo way in", k:"entry", x:1296, y:1120, to:["in-in"], al:[
+  {id:"em-in", r:"emo", n:"Emo", k:"entry", x:1296, y:1120, to:["in-in"], al:[
     ["Hot Mulligan","You'll Be Fine","2020","Emo / Pop Punk"],
     ["The Front Bottoms","Talon of the Hawk","2013","Indie Rock/Folk Punk"],
     ["Joyce Manor","Never Hungover Again","2014","Pop Punk / Indie Rock"],
@@ -513,7 +513,7 @@ const TREE_NODES = [
     ["Five Iron Frenzy","The End Is Here","2004","Christian Ska / Punk Rock"]]},
   {id:"em-chr2", r:"emo", n:"Christian metalcore", k:"christian", x:1201, y:772, to:["em-posthc"], al:[
     ["Underoath","They're Only Chasing Safety","2004","Christian Metalcore"]]},
-  {id:"ro-in", r:"rock", n:"Classic rock way in", k:"entry", x:2388, y:1177, to:["fo-laurel"], al:[
+  {id:"ro-in", r:"rock", n:"Classic rock", k:"entry", x:2388, y:1177, to:["fo-laurel"], al:[
     ["Billy Joel","The Stranger","1977","Pop Rock"],
     ["Fleetwood Mac","Rumours","1977","Rock"],
     ["The Beatles","Rubber Soul","1965","Rock"],
@@ -724,7 +724,7 @@ const TREE_NODES = [
     ["Elvis Presley","How Great Thou Art","1967","Gospel / Southern Gospel"],
     ["Elvis Presley","His Hand in Mine","1960","Gospel / Southern Gospel"],
     ["Bill Gaither Trio","The King Is Coming","1970","Southern Gospel"]]},
-  {id:"me-in", r:"metal", n:"Metal way in", k:"entry", x:1954, y:427, to:["ro-zep"], al:[
+  {id:"me-in", r:"metal", n:"Metal", k:"entry", x:1954, y:427, to:["ro-zep"], al:[
     ["Black Sabbath","Paranoid","1970","Heavy Metal"],
     ["Metallica","Metallica (The Black Album)","1991","Heavy Metal"]]},
   {id:"me-core", r:"metal", n:"Metal core", k:"core", x:1808, y:376, to:["me-in"], al:[
@@ -753,7 +753,7 @@ const TREE_NODES = [
   {id:"me-chr", r:"metal", n:"Christian metal", k:"christian", x:2082, y:348, to:["me-in"], al:[
     ["Stryper","To Hell with the Devil","1986","Christian Metal"],
     ["P.O.D.","Satellite","2001","Christian Rock / Nu Metal"]]},
-  {id:"po-in", r:"pop", n:"Pop way in", k:"entry", x:603, y:2732, to:["in-pop"], al:[
+  {id:"po-in", r:"pop", n:"Pop", k:"entry", x:603, y:2732, to:["in-pop"], al:[
     ["Olivia Rodrigo","SOUR","2021","Pop Rock / Pop"],
     ["Bruno Mars","Doo-Wops & Hooligans","2010","Pop"],
     ["Dua Lipa","Future Nostalgia","2020","Pop"],
@@ -918,7 +918,7 @@ const TREE_NODES = [
     ["Sandi Patty","Songs from the Heart","1984","Contemporary Christian / Pop"],
     ["The Imperials","Priority","1980","Southern Gospel / CCM"],
     ["Chris Tomlin","Never Lose Sight","2016","Christian/Worship"]]},
-  {id:"rb-in", r:"soul", n:"Soul way in", k:"entry", x:505, y:3908, to:["po-in"], al:[
+  {id:"rb-in", r:"soul", n:"Soul", k:"entry", x:505, y:3908, to:["po-in"], al:[
     ["Amy Winehouse","Back to Black","2006","Soul"],
     ["Bruno Mars, Anderson .Paak & Silk Sonic","An Evening with Silk Sonic","2021","Soul / Funk / R&B"],
     ["Frank Ocean","Channel Orange","2012","R&B"],
@@ -1086,7 +1086,7 @@ const TREE_NODES = [
     ["Kirk Franklin","Hero","2005","Gospel / R&B"],
     ["Israel Houghton","New Season","1997","Worship"],
     ["Israel & New Breed","Coritos, Vol. 1","2025","Gospel / Worship / Latin"]]},
-  {id:"hh-in", r:"hiphop", n:"Hip-hop way in", k:"entry", x:1505, y:3562, to:["rb-neo"], al:[
+  {id:"hh-in", r:"hiphop", n:"Hip-hop", k:"entry", x:1505, y:3562, to:["rb-neo"], al:[
     ["MF DOOM","Mm..Food","2004","Abstract Hip Hop"],
     ["Kanye West","The College Dropout","2004","Hip Hop"],
     ["OutKast","Speakerboxxx/The Love Below","2003","Southern Hip Hop"],
@@ -1208,7 +1208,7 @@ const TREE_NODES = [
     ["TobyMac","Momentum","2006","Contemporary Christian / Hip-Hop"],
     ["Family Force 5","Business Up Front/Party in the Back","2006","Christian Crunk / Rock"],
     ["Flame","Our World Redeemed","2010","Christian Hip-Hop"]]},
-  {id:"ja-in", r:"jazz", n:"Jazz way in", k:"entry", x:2326, y:3008, to:["in-chamber"], al:[
+  {id:"ja-in", r:"jazz", n:"Jazz", k:"entry", x:2326, y:3008, to:["in-chamber"], al:[
     ["Vince Guaraldi Trio","A Charlie Brown Christmas [2012 Remastered & Expanded Edition]","","jazz / soundtrack"],
     ["Laufey","Everything I Know About Love","2021","Jazz Pop / Bedroom Pop"],
     ["Chet Baker","Chet Baker Sings","1954","Jazz / Vocal Jazz"],
@@ -1256,7 +1256,7 @@ const TREE_NODES = [
     ["DOMi & JD Beck","YOU ASKED!","","Jazz fusion"],
     ["DOMi & JD Beck","WHO ASKED?","","Jazz fusion"],
     ["Thundercat","Drunk","2017","Jazz Fusion / Funk"]]},
-  {id:"bl-in", r:"jazz", n:"Blues way in", k:"entry", x:2365, y:2863, to:["ja-in"], al:[
+  {id:"bl-in", r:"jazz", n:"Blues", k:"entry", x:2365, y:2863, to:["ja-in"], al:[
     ["Hozier","Hozier","2014","Folk/Rock"],
     ["John Mayer","Continuum","2006","Pop Rock"]]},
   {id:"bl-core", r:"jazz", n:"Blues core", k:"core", x:2452, y:2743, to:["bl-in"], al:[
@@ -1270,7 +1270,7 @@ const TREE_NODES = [
   {id:"bl-chr", r:"jazz", n:"Gospel blues", k:"christian", x:2343, y:2642, to:["bl-core"], al:[
     ["The Blind Boys of Alabama","Spirit of the Century","2001","Gospel"],
     ["Blind Willie Johnson","The Complete Blind Willie Johnson","1993","Gospel Blues"]]},
-  {id:"el-in", r:"electronic", n:"Electronic way in", k:"entry", x:2410, y:3890, to:["in-indtron"], al:[
+  {id:"el-in", r:"electronic", n:"Electronic", k:"entry", x:2410, y:3890, to:["in-indtron"], al:[
     ["Daft Punk","Random Access Memories","2013","Electro-Disco"],
     ["Air","Moon Safari","1998","French Electronica"],
     ["Odesza","In Return","2014","Chillwave Bass"],
@@ -1582,7 +1582,7 @@ const TREE_NODES = [
     ["Jackson do Pandeiro","O Cabra da Peste","1966","Forró"],
     ["Falamansa","Deixa Entrar...","2000","Forró"],
     ["Genival Lacerda","Genival Lacerda","","Forró"]]},
-  {id:"la-reg", r:"latin", n:"Reggaeton way in", k:"entry", x:3473, y:3199, to:["la-bossa"], al:[
+  {id:"la-reg", r:"latin", n:"Reggaeton", k:"entry", x:3473, y:3199, to:["la-bossa"], al:[
     ["Bad Bunny","Un Verano Sin Ti","2022","Reggaeton"],
     ["Daddy Yankee","Barrio Fino","2004","Reggaetón"]]},
   {id:"la-reg2", r:"latin", n:"Reggaeton pioneers", x:3629, y:3170, to:["la-reg"], al:[
@@ -1659,7 +1659,7 @@ const TREE_NODES = [
     ["Roberto Goyeneche & Aníbal Troilo","¿Te Acordás... Polaco?","1971","Tango"],
     ["Osvaldo Pugliese","Presentando a Osvaldo Pugliese","1965","Tango"],
     ["Carlos Gardel","El Dia Que Me Quieras Y Sus Exitos","1935","Tango"]]},
-  {id:"ca-in", r:"caribbean", n:"Reggae way in", k:"entry", x:3662, y:2267, to:["la-reg"], al:[
+  {id:"ca-in", r:"caribbean", n:"Reggae", k:"entry", x:3662, y:2267, to:["la-reg"], al:[
     ["Bob Marley and the Wailers","Legend","1984","Reggae"],
     ["Jimmy Cliff and Various Artists","The Harder They Come","1972","Reggae"]]},
   {id:"ca-core", r:"caribbean", n:"Reggae core", k:"core", x:3508, y:2297, to:["ca-in"], al:[
