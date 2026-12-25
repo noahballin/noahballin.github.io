@@ -3859,7 +3859,7 @@ let listMeta = loadListMeta();
    before starter lists existed: it keeps its id, so its progress, name and folder carry over.
    Lists marked `since` came later, and are added once for people who already had the app. */
 const STARTER_FLAG = "ll_starter_lists";
-const STARTER_VERSION = 2;   // raise this when lists-data.js gains a list with a higher `since`
+const STARTER_VERSION = 3;   // raise this when lists-data.js gains a list with a higher `since`
 (function seedStarterLists(){
   const had = parseInt(localStorage.getItem(STARTER_FLAG), 10) || 0;   // 0: never ran
   if(had >= STARTER_VERSION) return;
